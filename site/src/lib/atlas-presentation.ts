@@ -1,3 +1,4 @@
+import { viewDescriptor } from "./atlas-json";
 import { z } from "zod";
 import textSchema from "./atlas-vendor/presentation/0.1/source-text-display.schema.json";
 import exactTextSchema from "./atlas-vendor/presentation/0.1.1/source-text-display.schema.json";
@@ -57,14 +58,16 @@ export function validatePresentation(kind: PresentationKind, value: unknown, rel
   }
   return text;
 }
-export async function fetchAtlasPresentation(release: AtlasRelease, signal?: AbortSignal) {
+export async function fetchAtlasPresentation(release: AtlasRelease, signal?: AbortSignal, scope: "all" | "trends" | "evidence" = "all") {
   const result: { sourceText?: ReturnType<typeof indexSourceText>; watch?: WatchData } = {};
   await Promise.all((["source_text", "watch"] as const).map(async kind => {
+    if (scope === "evidence" && kind === "watch") return;
     const descriptor = release[kind];
     if (!descriptor) return;
     requireValid(descriptor.source_export_id === release.export_id, "descriptor export binding");
-    const response = await fetch(`${releaseRoot(release)}/presentation/${descriptor.sha256}/${descriptor.path}`, { signal });
-    const bytes = await verifiedBytes(response, descriptor);
+    const titles = kind === "source_text" && scope === "trends";
+    const response = await fetch(`${releaseRoot(release)}/presentation/${descriptor.sha256}/${titles ? "titles-v1.json" : descriptor.path}`, { signal });
+    const bytes = await verifiedBytes(response, titles ? viewDescriptor(response.headers, descriptor) : descriptor);
     signal?.throwIfAborted();
     const data = validatePresentation(kind, JSON.parse(new TextDecoder().decode(bytes)), release);
     if (kind === "source_text") result.sourceText = indexSourceText(data as SourceTextData);

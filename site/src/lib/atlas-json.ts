@@ -45,3 +45,12 @@ export async function parseAtlasJson(bytes: ArrayBuffer | Uint8Array, signal?: A
   if (result === undefined) throw new SyntaxError("ATLAS JSON contains no value");
   return result;
 }
+
+export function viewDescriptor(headers: Headers, source: { bytes: number; sha256: string }) {
+  const sha256 = headers.get("X-Atlas-SHA256");
+  const bytes = Number(headers.get("X-Atlas-Bytes"));
+  if (headers.get("X-Atlas-Source") !== source.sha256 || headers.get("X-Atlas-Source-Bytes") !== String(source.bytes) ||
+      !sha256 || !/^[a-f0-9]{64}$/.test(sha256) || !Number.isSafeInteger(bytes) || bytes <= 0 || bytes > source.bytes)
+    throw new Error("ATLAS view does not match the published source");
+  return { sha256, bytes };
+}

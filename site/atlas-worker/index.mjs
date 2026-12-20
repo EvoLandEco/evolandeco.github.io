@@ -1,8 +1,10 @@
+import { serveView } from "./overview.mjs";
+
 const worker = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const headers = new Headers({
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Expose-Headers": "ETag",
+      "Access-Control-Expose-Headers": "ETag, X-Atlas-Views, X-Atlas-Source, X-Atlas-Source-Bytes, X-Atlas-SHA256, X-Atlas-Bytes",
       "X-Content-Type-Options": "nosniff",
     });
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -10,6 +12,7 @@ const worker = {
       return new Response("Method not allowed", { status: 405, headers });
     }
     const path = new URL(request.url).pathname;
+    const view = /^\/releases\/([a-f0-9]{64})\/(browser|presentation)\/([a-f0-9]{64})\/(overview|titles)-v1\.json$/.exec(path);
     const current = path === "/current.json" || /^\/daily\/[a-f0-9]{64}\/current\.json$/.test(path);
     const dailyAsset = /^\/daily\/[a-f0-9]{64}\/[a-f0-9]{64}\/(?:(?:daily(?:\.schema)?|manifest|validation)\.json|daily-view\.mjs)$/.test(path);
     const releaseAsset = /^\/releases\/[a-f0-9]{64}\/(?:(?:atlas-site|map|metrics|network-transport|release)\.json|view\.mjs)$/.test(path);
@@ -19,16 +22,22 @@ const worker = {
     const supplementAsset = /^\/releases\/[a-f0-9]{64}\/supplements\/[a-f0-9]{64}\/source-supplement(?:\.schema)?\.json$/.test(path);
     const supplementCollectionAsset = /^\/releases\/[a-f0-9]{64}\/supplement-collections\/[a-f0-9]{64}\/source-supplement-(?:collection|catalogue)(?:\.schema)?\.json$/.test(path);
     const presentationAsset = /^\/releases\/[a-f0-9]{64}\/presentation\/[a-f0-9]{64}\/(?:source-text-display|watch)(?:\.schema)?\.json$/.test(path);
-    if (!current && !dailyAsset && !releaseAsset && !networkAsset && !intelligenceAsset && !browserAsset && !supplementAsset && !supplementCollectionAsset && !presentationAsset)
+    if (!view && !current && !dailyAsset && !releaseAsset && !networkAsset && !intelligenceAsset && !browserAsset && !supplementAsset && !supplementCollectionAsset && !presentationAsset)
       return new Response("Not found", { status: 404, headers });
     const ip = request.headers.get("CF-Connecting-IP");
     if (!ip) return new Response("Forbidden", { status: 403, headers });
-    const limiter = browserAsset ? env.BROWSER_READ_LIMIT : env.READ_LIMIT;
+    const limiter = browserAsset || view ? env.BROWSER_READ_LIMIT : env.READ_LIMIT;
     if (!(await limiter.limit({ key: ip })).success) {
       headers.set("Retry-After", "60");
       headers.set("Cache-Control", "no-store");
       return new Response("Too many requests", { status: 429, headers });
     }
+    if (view) {
+      if ((view[2] === "browser") !== (view[4] === "overview")) return new Response("Not found", { status: 404, headers });
+      if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
+      return serveView(request, env, ctx, view, headers);
+    }
+    if (path === "/current.json") headers.set("X-Atlas-Views", "trends-v1");
     const key = path.slice(1) + (current ? "" : ".gz");
     const object = request.method === "HEAD"
       ? await env.ATLAS.head(key)

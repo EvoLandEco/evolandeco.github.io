@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseAtlasJson, verifiedBytes } from "./atlas-json";
+import { parseAtlasJson, verifiedBytes, viewDescriptor } from "./atlas-json";
 export { parseAtlasJson, verifiedBytes } from "./atlas-json";
 import hosting from "../content-data/atlas-hosting.json";
 import { atlasContractVersion, atlasSelectorSha256 } from "./atlas-contract";
@@ -70,25 +70,39 @@ export async function fetchAtlasData(signal?: AbortSignal, onProgress?: (progres
   const { fetchBrowserManifest, prepareBrowserView, createAtlasDetailStore } = await import("./atlas-browser");
   const browserRoot = `${root}/browser/${release.browser.manifest.sha256}`;
   const manifest = await fetchBrowserManifest(browserRoot, release.browser.manifest, release, browserSelectorHashes[release.browser.transport_version], signal);
-  const [coreBytes, mapBytes] = await downloadAssets(browserRoot, [manifest.core, manifest.map_core], manifest.assets, signal, onProgress);
-  const core = await parseAtlasJson(coreBytes, signal) as AtlasBrowserCore;
+  const overview = response.headers.get("X-Atlas-Views") === "trends-v1";
+  const corePath = overview ? "overview-v1.json" : manifest.core;
+  const [coreResponse, mapResponse] = await Promise.all([corePath, manifest.map_core].map(path => fetch(`${browserRoot}/${path}`, { signal })));
+  const source = manifest.assets[manifest.core];
+  const [coreBytes, mapBytes] = await downloadAssets([
+    { response: coreResponse, descriptor: overview ? viewDescriptor(coreResponse.headers, source) : source },
+    { response: mapResponse, descriptor: manifest.assets[manifest.map_core] },
+  ], signal, onProgress);
   const snapshot = await parseAtlasJson(mapBytes, signal) as AtlasBrowserMap;
-  signal?.throwIfAborted();
-  if (core.transport_version !== manifest.transport_version) throw new Error("ATLAS browser core version mismatch");
-  const { data: bundle, select } = prepareBrowserView(core, release.export_id);
-  if (bundle.contract_version !== release.contract_version || bundle.snapshot.source_snapshot_sha256 !== release.assets["map.json"].sha256 ||
-      bundle.snapshot.metrics_sha256 !== manifest.source.metrics_sha256 || snapshot.transport_version !== release.browser.transport_version || snapshot.source_export_id !== release.export_id)
-    throw new Error("ATLAS browser data does not match its release");
-  return { bundle, snapshot, release, scientificManifestSha256: manifest.source.manifest.sha256, browser: { select, details: createAtlasDetailStore(browserRoot, manifest, { signal }) } };
+  if (snapshot.transport_version !== release.browser.transport_version || snapshot.source_export_id !== release.export_id)
+    throw new Error("ATLAS browser map does not match its release");
+  async function prepare(bytes: ArrayBuffer) {
+    const core = await parseAtlasJson(bytes, signal) as AtlasBrowserCore;
+    signal?.throwIfAborted();
+    if (core.transport_version !== manifest.transport_version) throw new Error("ATLAS browser core version mismatch");
+    const { data: bundle, select } = prepareBrowserView(core, release.export_id);
+    if (bundle.contract_version !== release.contract_version || bundle.snapshot.source_snapshot_sha256 !== release.assets["map.json"].sha256 ||
+        bundle.snapshot.metrics_sha256 !== manifest.source.metrics_sha256)
+      throw new Error("ATLAS browser data does not match its release");
+    return { bundle, select };
+  }
+  const { bundle, select } = await prepare(coreBytes);
+  const fullCore = overview ? async () => prepare(await verifiedBytes(await fetch(`${browserRoot}/${manifest.core}`, { signal }), source)) : undefined;
+  return { bundle, snapshot, release, fullCore, scientificManifestSha256: manifest.source.manifest.sha256, browser: { select, details: createAtlasDetailStore(browserRoot, manifest, { signal }) } };
 }
 
-async function downloadAssets(root: string, names: readonly [string, string], assets: Record<string, { bytes: number; sha256: string }>, signal?: AbortSignal, onProgress?: (progress: AtlasLoadProgress) => void) {
-  const total = names.reduce((sum, name) => sum + assets[name].bytes, 0);
+async function downloadAssets(assets: { response: Response; descriptor: { bytes: number; sha256: string } }[], signal?: AbortSignal, onProgress?: (progress: AtlasLoadProgress) => void) {
+  const total = assets.reduce((sum, asset) => sum + asset.descriptor.bytes, 0);
   const received = [0, 0];
   let lastPercent = 0;
   onProgress?.({ phase: "download", loaded: 0, total });
-  const downloaded = await Promise.all(names.map(async (name, index) =>
-    verifiedBytes(await fetch(`${root}/${name}`, { signal }), assets[name], onProgress ? loaded => {
+  const downloaded = await Promise.all(assets.map(({ response, descriptor }, index) =>
+    verifiedBytes(response, descriptor, onProgress ? loaded => {
       if (signal?.aborted) return;
       received[index] = loaded;
       const sum = received[0] + received[1];
