@@ -19,7 +19,7 @@ const LoadingGlobe = memo(Globe);
 
 export function AtlasRemote({ experiment }: { experiment?: AtlasExperiment } = {}) {
   const { arriving } = useAtlasNavigation();
-  const [data, setData] = useState<{ store: AtlasStore; release: AtlasRelease; analysis: AtlasExperiment }>();
+  const [data, setData] = useState<{ store: AtlasStore; release: AtlasRelease; analysis: AtlasExperiment; loadMetrics?: () => void; loadEvidence?: () => void; failure?: "metrics" | "evidence" }>();
   const [daily, setDaily] = useState<DailyState>({ loading: true });
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -30,14 +30,51 @@ export function AtlasRemote({ experiment }: { experiment?: AtlasExperiment } = {
     if (arriving) return;
     const controller = new AbortController();
     let store: AtlasStore | undefined;
-    fetchAtlasData(controller.signal, value => { if (!controller.signal.aborted) setProgress(value); }).then(async ({ snapshot, bundle, release, browser, scientificManifestSha256 }) => {
+    const { signal } = controller;
+    const analysisForRelease = (release: AtlasRelease) => experiment ??
+      import("@/lib/atlas-intelligence").then(module => module.fetchAtlasIntelligence(release, signal))
+        .catch(() => ({ error: "Analysis could not be verified. Reload to try again." }));
+    fetchAtlasData(signal, value => { if (!signal.aborted) setProgress(value); }).then(async ({ snapshot, bundle, release, browser, scientificManifestSha256, fullCore }) => {
       const [presentation, analysis] = await Promise.all([
-        import("@/lib/atlas-presentation").then(module => module.fetchAtlasPresentation(release, controller.signal)),
-        experiment ?? import("@/lib/atlas-intelligence").then(module => module.fetchAtlasIntelligence(release, controller.signal)).catch(() => ({ error: "Analysis could not be verified. Reload to try again." })),
+        import("@/lib/atlas-presentation").then(module => module.fetchAtlasPresentation(release, signal, fullCore ? "trends" : "all")),
+        fullCore ? {} : analysisForRelease(release),
       ]);
-      if (!controller.signal.aborted) {
+      if (!signal.aborted) {
         store = createAtlasStore(snapshot, bundle, browser, presentation.sourceText, presentation.watch);
-        setData({ store, release, analysis });
+        if (!fullCore) setData({ store, release, analysis });
+        else {
+          let core: ReturnType<typeof fullCore> | undefined;
+          let loadingEvidence = false;
+          const research = () => core ??= fullCore().catch(error => { core = undefined; throw error; });
+          const loadMetrics = () => {
+            if (core || signal.aborted) return;
+            void research().then(({ bundle, select }) => {
+              if (signal.aborted || loadingEvidence) return;
+              store = createAtlasStore(snapshot, bundle, { ...browser, select }, presentation.sourceText, presentation.watch);
+              setData({ store, release, analysis, loadEvidence });
+            }).catch(() => {
+              if (!signal.aborted && !loadingEvidence) setData(value => value && { ...value, failure: "metrics" });
+            });
+          };
+          const loadEvidence = () => {
+            if (loadingEvidence || signal.aborted) return;
+            loadingEvidence = true;
+            setData(value => value && { ...value, failure: undefined });
+            void Promise.all([
+              research(),
+              import("@/lib/atlas-presentation").then(module => module.fetchAtlasPresentation(release, signal, "evidence")),
+              analysisForRelease(release),
+            ]).then(([{ bundle, select }, evidence, analysis]) => {
+              if (signal.aborted) return;
+              store = createAtlasStore(snapshot, bundle, { ...browser, select }, evidence.sourceText, presentation.watch);
+              setData({ store, release, analysis });
+            }).catch(() => {
+              loadingEvidence = false;
+              if (!signal.aborted) setData(value => value && { ...value, failure: "evidence" });
+            });
+          };
+          setData({ store, release, analysis, loadEvidence, loadMetrics });
+        }
         void import("@/lib/atlas-daily").then(async module => { const daily = await module.fetchDaily(release, scientificManifestSha256, controller.signal); if (daily) module.validateDailyReferences(daily, bundle); return daily; }).then(data => {
           if (!controller.signal.aborted) setDaily(data ? { data } : { pending: { cycle: release.cycle } });
         }).catch(() => { if (!controller.signal.aborted) setDaily({ error: "Daily reports could not be verified. Reload to try again." }); });
@@ -50,7 +87,7 @@ export function AtlasRemote({ experiment }: { experiment?: AtlasExperiment } = {
     const matches = analysis.data?.source_export_id === data.release.export_id && analysis.data?.input_identity.site_sha256 === data.release.assets["atlas-site.json"].sha256 && analysis.data?.input_identity.selector_sha256 === data.release.selector_sha256;
     const boundExperiment = { ...analysis, data: matches ? analysis.data : undefined,
       error: analysis.data && !matches ? "This analysis belongs to a different ATLAS release. Its results cannot be linked to these reports." : analysis.error };
-    return <AtlasContext value={data.store}><AtlasExplorer release={data.release} experiment={boundExperiment} daily={daily} /></AtlasContext>;
+    return <AtlasContext value={data.store}><AtlasExplorer release={data.release} experiment={boundExperiment} daily={daily} loadMetrics={data.loadMetrics} loadEvidence={data.loadEvidence} failure={data.failure} /></AtlasContext>;
   }
   const percent = progress.total ? Math.floor(progress.loaded / progress.total * 100) : 0;
   const phase = { release: "Checking the latest release…", download: "Downloading reports and map…", verify: "Checking downloaded data…", prepare: "Preparing reports and source evidence…" }[progress.phase];

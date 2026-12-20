@@ -76,7 +76,10 @@ function Evidence({ support, onReport }: { support: (string | number)[][]; onRep
   })}</div>;
 }
 
-export function AtlasExplorer({ release, experiment, daily = {} }: { release: AtlasRelease; experiment: AtlasExperiment; daily?: DailyState }) {
+export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, loadEvidence, failure }: {
+  release: AtlasRelease; experiment: AtlasExperiment; daily?: DailyState;
+  loadMetrics?: () => void; loadEvidence?: () => void; failure?: "metrics" | "evidence";
+}) {
   const { sourceName, atlasDocuments, bundle, atlas, mapLocations, dateBounds, windowRecords, reportDocuments, lookup, tracks, countriesForLink, metrics, selectedResearch } = useAtlas();
   const tabs = evidenceTabs;
   const [panelStates] = useState(() => new Map<string, unknown>());
@@ -218,7 +221,11 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
     observer.observe(tools);
     return () => { observer.disconnect(); workspace.style.removeProperty("--atlas-report-tools-height"); };
   }, [tab]);
-  const showingReports = tab === "reports";
+  const waiting = tab !== "trends" && !!loadEvidence;
+  useEffect(() => {
+    if (requestedTab !== "trends") loadEvidence?.();
+  }, [requestedTab, loadEvidence]);
+  const showingReports = tab === "reports" && !waiting;
   const showingRelationships = tab === "analysis" && analysisView === "relationships";
   const showingSpatial = tab === "links" && journeyView === "spatial";
   const [analysisSeries, setAnalysisSeries] = useState("");
@@ -378,7 +385,11 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
   const calloutGroup = calloutLink ? linkGroups.find(group => group.entries.some(e => e.link.id === calloutLink.id)) : undefined;
   const calloutReports = useMemo(() => calloutNode ? filtered.filter(r => calloutNode.records.includes(r.id) && (!source.length || source.includes(r.source))) : [], [calloutNode, filtered, source]);
   const calloutRecords = useMemo(() => calloutLink ? calloutLink.support.flatMap(([id]) => { const record = lookup.get(String(id)); return record ? [record] : []; }) : calloutReports, [calloutLink, calloutReports, lookup]);
-  const calloutFigures = useMemo(() => (calloutLink || calloutNode) && <MetricFigures kind={calloutLink ? "geographic_link" : "topic"} ids={calloutLink ? [calloutLink.id] : calloutNode!.topics} recordIds={new Set(calloutRecords.map(r => r.id))} compact />, [calloutLink, calloutNode, calloutRecords]);
+  const hasCallout = !!(calloutLink || calloutNode);
+  useEffect(() => {
+    if (hasCallout && requestedTab === "trends") loadMetrics?.();
+  }, [hasCallout, requestedTab, loadMetrics]);
+  const calloutFigures = useMemo(() => (calloutLink || calloutNode) && !loadMetrics && <MetricFigures kind={calloutLink ? "geographic_link" : "topic"} ids={calloutLink ? [calloutLink.id] : calloutNode!.topics} recordIds={new Set(calloutRecords.map(r => r.id))} compact />, [calloutLink, calloutNode, calloutRecords, loadMetrics]);
   const calloutDocumentCount = new Set(calloutRecords.map(r => r.document_id)).size;
   const calloutLatest = calloutRecords.map(r => r[basis]).sort().at(-1);
   const calloutEndpoints = calloutLink ? countriesForLink(calloutLink) : [];
@@ -386,7 +397,7 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
   const startPercent = rangeDays ? (dayNumber(window[0]) - dayNumber(min)) / rangeDays * 100 : 0;
   const endPercent = rangeDays ? (dayNumber(window[1]) - dayNumber(min)) / rangeDays * 100 : 100;
   useLayoutEffect(() => {
-    if (!reportJump || tab !== "reports" && !showingRelationships && !showingSpatial) return;
+    if (waiting || !reportJump || tab !== "reports" && !showingRelationships && !showingSpatial) return;
     const target = reportJump.documentId ? document.getElementById(`atlas-report-${reportJump.documentId}`) : document.getElementById(reportJump.headingId ?? "atlas-report-heading");
     if (reportJump.expand && target instanceof HTMLDetailsElement) target.open = true;
     (target?.querySelector<HTMLElement>("summary") ?? target)?.focus({ preventScroll: true });
@@ -400,7 +411,7 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
     const stop = () => animations.forEach(animation => animation.cancel());
     motion.addEventListener("change", stop);
     return () => { motion.removeEventListener("change", stop); stop(); };
-  }, [reportJump, tab, showingRelationships, showingSpatial]);
+  }, [reportJump, tab, showingRelationships, showingSpatial, waiting]);
   const chooseTopic = useCallback((id: string | string[], view?: Tab) => {
     clearReportEvidence();
     setTopic(topicIds(id)); setSelectedLink(""); setHover(null); setTab(view ?? "reports");
@@ -657,6 +668,7 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
         {calloutGroup && calloutGroup.entries.length > 1 && (hover
           ? <span className="atlas-link-count">{calloutGroup.entries.length} links</span>
           : <LinkHistory group={calloutGroup} selected={calloutLink!.id} onChange={chooseLink} />)}
+        {loadMetrics && <span role="status">{failure ? "Measurements could not be verified." : "Loading measurements…"}</span>}
         {calloutFigures}
         {!hover && <a className="atlas-callout-action" href="#atlas-panel" onClick={e => { e.preventDefault(); viewEvidence(); }}>View evidence <ArrowRight size={14} aria-hidden /></a>}
 
@@ -765,7 +777,7 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
           }} aria-selected={requestedTab === id} aria-busy={requestedTab === id && requestedTab !== tab || undefined} aria-controls="atlas-panel" onClick={() => changeTab(id)}><Icon size={16} aria-hidden /><span>{label}</span>{id !== "trends" && id !== "one-health" && id !== "analysis" && <b>{id === "reports" ? documents.length : id === "links" ? chains.length : new Set(filtered.map(r => r.source)).size}</b>}</button>)}</div>
         {process.env.NEXT_PUBLIC_SHOW_APPEARANCE !== "false" && <Settings inline />}
       </div>
-      {tab === "reports" && (!reviewerOpen || !reviewerReady) && <div className="atlas-report-tools atlas-panel-tools" data-timeline={!reviewerOpen && window[1] === max && documents.length > 0 || undefined}>
+      {showingReports && (!reviewerOpen || !reviewerReady) && <div className="atlas-report-tools atlas-panel-tools" data-timeline={!reviewerOpen && window[1] === max && documents.length > 0 || undefined}>
           {reviewerOpen ? <div className="atlas-reviewer-tools"><strong><ShieldCheck size={16} aria-hidden />Reviewer inbox</strong><button id="atlas-review-close" className="atlas-dataset-button" onClick={closeReviewer}><X size={16} aria-hidden /><span>Close reviewer inbox</span></button></div> : <div className="atlas-report-context">
             <div className="atlas-timeline-next">
               <span className="atlas-timeline-next-label" data-overdue={reviewOverdue || undefined}>
@@ -792,7 +804,10 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
       </div>
       <div className="atlas-workspace-scroll" ref={workspaceScroll}>
       <Suspense fallback={<p className="atlas-empty" role="status">Loading view…</p>}>
-      <div ref={content} id="atlas-panel" role="tabpanel" aria-labelledby={`atlas-tab-${tab}`} aria-busy={requestedTab !== tab}>
+      <div ref={content} id="atlas-panel" role="tabpanel" aria-labelledby={`atlas-tab-${tab}`} aria-busy={requestedTab !== tab || (waiting && failure !== "evidence")}>
+        {waiting && (failure === "evidence"
+          ? <p className="atlas-empty" role="alert">Evidence could not be verified. <button onClick={loadEvidence}>Try again</button></p>
+          : <p className="atlas-empty" role="status">Loading evidence…</p>)}
         {reviewerVisited && <AtlasReviewer hidden={!showingReports || !reviewerOpen} onReady={setReviewerReady} onClose={closeReviewer} />}
         {showingReports && <div className="atlas-report-list" hidden={reviewerOpen}>
           <div className="atlas-report-prelude">
@@ -805,10 +820,10 @@ export function AtlasExplorer({ release, experiment, daily = {} }: { release: At
           </div>
           <AnimatePresence initial={false} mode="popLayout">{pageDocuments.map(({ records, dailyVersions, id }) => !records.length && dailyView ? <DailyReport key={id} documents={dailyVersions} selection={dailyView} highlighted={evidence.has(id) || reportJump?.documentId === id} /> : <Report key={id} daily={dailyVersions} dailyView={dailyView} records={records} basis={basis} highlighted={evidence.has(id) || reportJump?.documentId === id} recordIds={recordIds} onReport={openReports} relationships={reportRelationships} riskRecords={riskRecords} onAssessment={showAssessment} onRisk={showRisk} />)}</AnimatePresence>
         </div>}
-        {tab === "analysis" && <AtlasAnalysis exportId={release.export_id} recordIds={recordIds} view={analysisView} onView={changeAnalysisView} relationshipCount={relationshipEntries.length} connectionTools={connectionTools} relationships={<AtlasRelationships entries={relationshipEntries} recordIds={recordIds} selectedId={relationshipEntries.find(a => reportJump?.headingId === `atlas-assessment-${a.id}`)?.id ?? ""} onSelect={showAssessment} onReport={showReports} onLocate={locateRelationship} renderDetails={entry => <AssessmentEntry assessment={entry} selected recordIds={recordIds} onLocate={locateRelationship} onReport={openReports}/>}/>} footerTarget={footerTarget} experiment={experiment} rows={filtered} seriesId={analysisSeries} onSeries={setAnalysisSeries} onReport={showAnalysisReports} initialRiskRecord={riskRecord} onOneHealth={id => { panelStates.set("health.report", id); panelStates.set("health.mode", "network"); panelStates.set("health.selection", ""); panelStates.set("health.filters", []); setHealthReport(id); changeTab("one-health"); }} /> }
-        {tab === "one-health" && <AtlasOneHealth mergedTimeline initialReport={healthReport} footerTarget={footerTarget} rows={filtered} onReport={showReports} />}
+        {!waiting && tab === "analysis" && <AtlasAnalysis exportId={release.export_id} recordIds={recordIds} view={analysisView} onView={changeAnalysisView} relationshipCount={relationshipEntries.length} connectionTools={connectionTools} relationships={<AtlasRelationships entries={relationshipEntries} recordIds={recordIds} selectedId={relationshipEntries.find(a => reportJump?.headingId === `atlas-assessment-${a.id}`)?.id ?? ""} onSelect={showAssessment} onReport={showReports} onLocate={locateRelationship} renderDetails={entry => <AssessmentEntry assessment={entry} selected recordIds={recordIds} onLocate={locateRelationship} onReport={openReports}/>}/>} footerTarget={footerTarget} experiment={experiment} rows={filtered} seriesId={analysisSeries} onSeries={setAnalysisSeries} onReport={showAnalysisReports} initialRiskRecord={riskRecord} onOneHealth={id => { panelStates.set("health.report", id); panelStates.set("health.mode", "network"); panelStates.set("health.selection", ""); panelStates.set("health.filters", []); setHealthReport(id); changeTab("one-health"); }} /> }
+        {!waiting && tab === "one-health" && <AtlasOneHealth mergedTimeline initialReport={healthReport} footerTarget={footerTarget} rows={filtered} onReport={showReports} />}
         {tab === "trends" && <AtlasTrends networkOverview={networkOverview} rows={filtered} recordIds={recordIds} window={window} onReport={showReports} onBrowseReports={browseReports} daily={dailyView} dailyDocuments={dailyDocuments} dailyState={daily} dailyExcluded={dailyExcluded} onDailyReport={showDailyReport} onWatchReports={showWatchReports} onPeriod={showPeriod} />}
-        {tab === "links" && <AtlasJourneys view={journeyView} onView={changeJourneyView} chains={chains} onReport={showReports} spatialTools={connectionTools} spatialCount={spatialEntries.length} spatial={<><h2 className="sr-only" id="atlas-links-heading" tabIndex={-1}>Spatial links</h2>          <AtlasConnectionCards key={`links:${entryScope}:${linkPageIndex}:${connectionSelection}`} label="Spatial links" ids={spatialEntries.slice(linkPageIndex * reportsPerPage, (linkPageIndex + 1) * reportsPerPage).map(({ group }) => group.id)} selectedId={spatialEntries.find(({ group }) => group.entries.some(entry => entry.link.id === selectedLink))?.group.id ?? ""}>
+        {!waiting && tab === "links" && <AtlasJourneys view={journeyView} onView={changeJourneyView} chains={chains} onReport={showReports} spatialTools={connectionTools} spatialCount={spatialEntries.length} spatial={<><h2 className="sr-only" id="atlas-links-heading" tabIndex={-1}>Spatial links</h2>          <AtlasConnectionCards key={`links:${entryScope}:${linkPageIndex}:${connectionSelection}`} label="Spatial links" ids={spatialEntries.slice(linkPageIndex * reportsPerPage, (linkPageIndex + 1) * reportsPerPage).map(({ group }) => group.id)} selectedId={spatialEntries.find(({ group }) => group.entries.some(entry => entry.link.id === selectedLink))?.group.id ?? ""}>
             {spatialEntries.length === 0 && <p className="atlas-empty">{spatialFilters.length ? "No spatial links match these types. Clear the entry filters or choose another type." : "No supported geographic links in this selection."}</p>}
             <AnimatePresence initial={false}>{spatialEntries.slice(linkPageIndex * reportsPerPage, (linkPageIndex + 1) * reportsPerPage).map(({ link, group }) => <GeographicEntry key={group.id} link={link} group={group} selected={link.id === selectedLink} recordIds={recordIds} onLocate={chooseLink} onReport={openReports} />)}</AnimatePresence>
           </AtlasConnectionCards></>}/>}
