@@ -38,8 +38,10 @@ See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 
 ## Navigation
 
-Map pins open country albums. Album links return to the country’s map marker.
+Footprint starts with a map of the world as seen from Wageningen. Every country with an album is a round window on its cover, and the same countries stand beside the map by name. A bar chart counts the photographs of each month; a month joins its countries on the map in the order of the photographs and has a view of its own. Home opens Footprint over the page, at `/#footprint/world`, `/#footprint/norway` or `/#footprint/norway/photo-…`.
 
-Gallery images open in a dialog: arrow keys change photos, Escape closes, Back closes and Forward reopens. Each photograph also has a static URL that works without JavaScript.
+A photograph opens on top of its album: arrow keys, the two round buttons, the bars between them or a finger change it, and Escape or the browser’s way back leads up one view. Every album, month and photograph also has a page under `/photography/` that works without JavaScript.
+
+The map keeps one row per country in `public/home/footprint.js`, with the number of photographs, their first and last year and the cover. After a change of the catalogue, `pnpm build` stops and shows the row to replace. The totals in the Footprint section of `public/index.html` are checked by `pnpm test`.
 
 To hide a photo or album, set its status to `draft` in the owner manifest and publish again. To remove public access to an image, also delete its R2 objects and purge any cached copies. Removing an album from the site alone does not revoke its image URLs.

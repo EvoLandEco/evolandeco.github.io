@@ -2,15 +2,15 @@
 
 ## Application
 
-ATLAS and Footprint are built from [Magic UI Portfolio](https://github.com/magicuidesign/portfolio) at `5ef12e4c8bd0de3e22e89c2181ee77a35925ec8b`. Its MIT licence is retained in `LICENSE`. The application retains the Next.js App Router scaffold, the theme provider and utilities. The composition and content belong to this site.
+ATLAS is built from [Magic UI Portfolio](https://github.com/magicuidesign/portfolio) at `5ef12e4c8bd0de3e22e89c2181ee77a35925ec8b`. Its MIT licence is retained in `LICENSE`. The application retains the Next.js App Router scaffold, the theme provider and utilities. The composition and content belong to this site.
 
-Globe, Animated Beam, Dotted Map, Magic Card, Lens, Aurora Text and Animated Theme Toggler originate in [Magic UI](https://github.com/magicuidesign/magicui) at `d7207e5692d14c00dceafa8488d6d01f197fa0e4`. Its MIT notice is retained in `LICENSE-MAGICUI.md`.
+Globe, Animated Beam, Aurora Text and Animated Theme Toggler originate in [Magic UI](https://github.com/magicuidesign/magicui) at `d7207e5692d14c00dceafa8488d6d01f197fa0e4`. Its MIT notice is retained in `LICENSE-MAGICUI.md`.
 
 Progressive Blur comes from the [Magic UI registry](https://magicui.design/r/progressive-blur.json), with registry SHA256 `419301fc871365f0f113a8b58cca6b22ea956d8c385b1808a23c57050f581696`. Trends uses its masked backdrop layers with a 10px maximum, shared fade height and the site’s background tint. Its MIT notice is retained in `LICENSE-MAGICUI.md`.
 
 Local component integrations add controlled motion, responsive rendering, resource cleanup and the site palette. Globe uses COBE 2.0.1. Leaving the viewport destroys the renderer. Beam paths retain their static geometry when moving gradients unmount.
 
-Dotted Map uses `svg-dotted-map` 2.1.0. The dependency has been renamed upstream, but this pinned API is the one used by the supplied component. It renders static SVG with pulse disabled. No Pro templates or paid components are included.
+The flat maps of ATLAS use `svg-dotted-map` 2.1.0. The dependency has been renamed upstream; ATLAS uses this pinned API. No Pro templates or paid components are included.
 
 Home and the interactive explorations use [Funnel Display and Funnel Sans](https://github.com/Dicotype/Funnel), reduced to the characters that they need. The page for an unknown address uses the same files. Their SIL Open Font License is in `public/home/fonts/OFL.txt`. The hybrid network simulator draws the 40 COROP regions of 2024 published by [Statistics Netherlands](https://www.cbs.nl/en-gb/our-services/methods/definitions/corop-region), with simplified borders. The pictures of HerdLink, ATLAS and SSS-app on Home are screenshots of those applications.
 
@@ -20,7 +20,7 @@ Geist is served locally through the `geist` package. Its SIL Open Font License i
 
 Professional content derives from the owner-approved CV at `public/Tianjian-Qin-CV.pdf`. CV source files and private working documents stay local. The portrait on Home is supplied by the site owner.
 
-The photographs of Footprint are the site owner’s, prepared and hosted as described in [PHOTOGRAPHY.md](PHOTOGRAPHY.md).
+The photographs of Footprint are the site owner’s, prepared and hosted as described in [PHOTOGRAPHY.md](PHOTOGRAPHY.md). The coastlines of its map come from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, simplified and drawn as directions and logarithmic distances from Wageningen.
 
 Bibliographic checks of the publications are in [the citation audit](evidence/citation-audit/REPORT.md).
 

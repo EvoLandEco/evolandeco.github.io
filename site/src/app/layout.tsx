@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Tianjian Qin", images: ["/home/share.png"] },
   robots: { index: process.env.SITE_INDEXABLE === "true", follow: true },
 };
-/** The frame around ATLAS and Footprint. Each is a page of its own, without a menu. Home is a static document in public/. */
+/** The frame around ATLAS and the page for unknown addresses. It has no menu. Home and Footprint are static documents. */
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>

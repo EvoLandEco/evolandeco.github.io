@@ -39,17 +39,19 @@ Use the approved CV and Home for factual claims. Decorative diagrams are concept
 - Respect reduced motion, page visibility and viewport visibility. Static diagrams must still communicate their relationships. Do not add pause buttons or implementation controls.
 - The theme switcher is a restrained circular button near the bottom right. Use Magic UI Animated Theme Toggler with a circular reveal from the button, theme persistence, reduced-motion support and keyboard access. Visibility is controlled by `NEXT_PUBLIC_SHOW_APPEARANCE`.
 
-## ATLAS and Footprint
+## ATLAS as a page
 
-- ATLAS and Footprint are independent pages. Neither has a menu, a portrait, contact details or a link to another page of the website. Home leads to both, and each has an address of its own.
-- Each opens with its name in large Aurora Text at the left and two short lines at the right. ATLAS has its own logo as the icon of the browser tab.
-- A page ends with the copyright line. The links inside Footprint lead between its map, albums and photographs.
+- ATLAS is an independent page without a menu, a portrait, contact details or a link to another page of the website. Home leads to it.
+- It opens with its name in large Aurora Text at the left and two short lines at the right, has its own logo as the icon of the browser tab and ends with the copyright line.
 - The page for an unknown address looks like Home and leads there. Addresses of former pages lead to the section of Home that has their content.
 
 ## Footprint
 
-- The map uses static blue dots on a clear background, without grid lines, a compass or a gallery button. Country pins reveal their flags and names on hover or focus and link to the matching albums. Keep a single world view without controls above the map. Confirmed visits without albums use salmon pins. Hover labels contain only the flag and country name. Keep the map free of a legend and selection messages.
-- Album collections use Magic Card, full image covers, readable titles and Magic UI Lens magnification with a fine glass rim. Keep text outside the lens in a theme-aware footer with the country name and a pill-shaped “Let’s go” action. Omit badges over the cover. Album captions show country names and photo counts. Within albums, use compact masonry columns with natural image proportions. Individual photos have no visible descriptive caption below them; retain descriptive alt text and viewer navigation.
+- Footprint belongs to Home and shares its colours, type, bar and switch for light and dark. Its section shows the world as seen from Wageningen on a disc, with a dot per country and one round window open on the cover of the chosen country. “Open”, a dot or the line of text opens it over the whole window, where every dot grows into a window and the middle of the map gets more room. “Back to the website”, Escape and the browser’s way back close it again.
+- Windows grow with the number of photographs and make room for each other. Countries without an album stay small open circles. The name of a country appears on its window when it is pointed at or has the focus.
+- Beside the map stand the countries by name and a bar per month. A month fades the other countries and joins its own with a cobalt line, in the order of the photographs.
+- An album keeps the map beside it, smaller, with the country ringed in cobalt. Photographs stand in rows on the pink ground with their own proportions, square corners and narrow gaps, by month; a month is arranged by country. Rows have no captions. A single photograph lies on night blue with its title, place and date, and bars that show its position in the album.
+- Movement connects the views: the map travels to its new place, a window unfolds into its photograph, and a photograph grows from its place in the row and returns to it. Reduced motion shows the views without it.
 
 ## Globe and ATLAS
 
@@ -82,7 +84,7 @@ Observation figures place series scope in a question-mark overlay at the chart�
 
 Report prose uses a quiet blue tint for written dates and sage emphasis for numeric quantities and percentages. Preserve the source wording and punctuation, and leave disease identifiers, lineage codes and URLs intact. Apply the same treatment to quotations and comparison evidence within reports.
 
-The ATLAS evidence menu places a reset control to the left of its centered tabs and the shared animated theme switch to the right. Use matching compact circular controls with clear keyboard focus; active rules give Reset a blue fill. The theme switch occupies this toolbar on ATLAS and floats on Footprint.
+The ATLAS evidence menu places a reset control to the left of its centered tabs and the shared animated theme switch to the right. Use matching compact circular controls with clear keyboard focus; active rules give Reset a blue fill. The theme switch occupies this toolbar.
 
 ## Cursor set
 

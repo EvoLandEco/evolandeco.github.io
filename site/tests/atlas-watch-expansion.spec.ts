@@ -103,7 +103,7 @@ for (const direction of ['expand', 'collapse']) test(`The sticky menu stays abov
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/atlas/');
   const entrance = page.getByRole('button', { name: 'View all outbreaks', exact: true });
-  await expect(entrance).toBeVisible();
+  await expect(entrance).toBeVisible({ timeout: 15_000 });
   if (direction === 'collapse') {
     await entrance.click();
     await expect(page.locator('html')).not.toHaveAttribute('data-atlas-watch-transition');

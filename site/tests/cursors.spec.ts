@@ -47,9 +47,6 @@ for (const colorScheme of ['light', 'dark'] as const) test(`Cursor set preserves
   await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
   await expect(page.getByRole('tab', { name: 'Trends', exact: true })).toHaveCSS('cursor', 'pointer');
   await page.emulateMedia({ forcedColors: 'none' });
-  await page.goto('/photography/');
-  await expect(page.locator('html')).toHaveCSS('cursor', /data:image\/svg\+xml/);
-  await expect(page.getByLabel('Search collections')).toHaveCSS('cursor', /16 16, text/);
 
   const css = readFileSync('public/cursors.css', 'utf8');
   const states = [...css.matchAll(/--cursor-([a-z-]+): url\("([^"]+)"\) (\d+) (\d+), ([a-z-]+);/g)];
@@ -69,8 +66,8 @@ for (const colorScheme of ['light', 'dark'] as const) test(`Cursor set preserves
 test('Touch devices retain native cursor behavior', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto('/photography/');
+  await page.goto('/404.html');
   await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
-  await expect(page.locator('.album-card').first()).toHaveCSS('cursor', 'pointer');
+  await expect(page.getByRole('link', { name: 'Go to the homepage' })).toHaveCSS('cursor', 'pointer');
   await context.close();
 });

@@ -1,6 +1,6 @@
 # Tianjian Qin
 
-A personal research website. Home is a static document. ATLAS and Footprint are built with Next.js, React, TypeScript and Tailwind, from the free Magic UI Portfolio template.
+A personal research website. Home, Footprint and the interactive explorations are static documents. ATLAS is built with Next.js, React, TypeScript and Tailwind, from the free Magic UI Portfolio template.
 
 ## Run
 
@@ -19,13 +19,13 @@ pnpm build
 pnpm start
 ```
 
-Home is `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. ATLAS (`/atlas/`) and Footprint (`/photography/`) are independent pages: Home leads to them, and they have no menu and no links to other pages. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. Home shows them side by side and opens each over the whole window. Addresses of former pages, such as `/research/` and `/software/`, lead to the section of Home that has their content; the list is in `src/app/[...earlier]/page.tsx`. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
+Home is `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. ATLAS (`/atlas/`) is an independent page: Home leads to it, and it has no menu and no links to other pages. Footprint (`/photography/`) is part of Home: its map and albums live in `public/home/footprint.js` with their styles in `public/home/style.css`, and Home opens them over the whole window. `scripts/build-footprint.mjs` runs at the end of `pnpm build` and writes a page for the map and for every album, month and photograph, so each has an address that also works without a script. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. Home shows them side by side and opens each over the whole window. Addresses of former pages, such as `/research/` and `/software/`, lead to the section of Home that has their content; the list is in `src/app/[...earlier]/page.tsx`. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
 
 ## Content
 
 Home holds the professional facts in its own text. The CV is served at `/Tianjian-Qin-CV.pdf`, and the publication list of Home at `/Tianjian-Qin-publications.bib`.
 
-Footprint photographs are organized by country and hosted in Cloudflare R2. See [PHOTOGRAPHY.md](PHOTOGRAPHY.md) for image preparation, publishing and hosting.
+Footprint photographs are organized by country and hosted in Cloudflare R2. When the data changes, the build names the rows of the map that need the new numbers, and `pnpm test` compares them with the text of Home. See [PHOTOGRAPHY.md](PHOTOGRAPHY.md) for image preparation, publishing and hosting.
 
 Source pins, licences and asset credits are in [PROVENANCE.md](PROVENANCE.md).
 

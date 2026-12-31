@@ -195,7 +195,7 @@ test('ATLAS full-screen workspace preserves interactions and restores the page',
   await page.screenshot({ path: '/tmp/atlas-about-mobile-dark.png' });
   expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
   await datasetDialog.getByRole('button', { name: 'Close About ATLAS' }).click();
-  await page.goto('/photography/');
+  await page.goto('/404.html');
   await expect(page.locator('.atlas-fullscreen-entrance')).toHaveCount(0);
   await expect(page.locator('.appearance-widget')).toBeVisible();
 });

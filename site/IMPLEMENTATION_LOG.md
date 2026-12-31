@@ -6,12 +6,12 @@ The website is a static Next.js export for GitHub Pages at https://qtj.me. Websi
 
 - `pnpm lint`: source lint.
 - `pnpm test`: ATLAS data and figures, photography publishing and globe geometry.
-- `pnpm build`: prerendered pages and static assets.
+- `pnpm build`: prerendered pages and static assets, then the pages of Footprint.
 - `pnpm typecheck`: TypeScript validation.
 - `pnpm check:export`: local HTML links, resource paths, custom domain and static-hosting files.
 - `pnpm test:e2e`: desktop/mobile layouts, themes, accessibility and interactions against the static preview.
 
-ATLAS and Footprint are reached from Home. The sitemap includes both, with the albums and photographs of Footprint.
+ATLAS and Footprint are reached from Home. The sitemap includes both, with the albums and photographs of Footprint. Its pages are written by `scripts/build-footprint.mjs` after the Next.js export.
 
 ## Publishing
 

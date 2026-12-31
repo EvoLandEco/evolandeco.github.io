@@ -11,7 +11,7 @@ test("Home reads well at every width and in both themes", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Tianjian Qin");
       // the figures below the opening are drawn while the browser is free
-      await expect(page.locator("#world .place").first()).toBeAttached();
+      await expect(page.locator("#footprint .eye").first()).toBeAttached();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
@@ -100,8 +100,10 @@ test("The theme chosen on Home holds on the other pages", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Dark colours" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.goto("/photography/");
+  await page.goto("/404.html");
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.goto("/photography/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.goto("/explorations/evolab.html");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

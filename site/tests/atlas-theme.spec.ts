@@ -58,7 +58,7 @@ test('Workspace theme transition keeps the viewport covered', async ({ page }) =
   await expect(page.locator('.site-shell > footer')).not.toHaveAttribute('inert');
 });
 
-for (const [route, drawing] of [['/photography/', '.footprint-atlas > svg'], ['/atlas/', 'canvas[data-angle]']]) test(`Dark theme hydrates without rendering mismatches on ${route}`, async ({ page }) => {
+for (const [route, drawing] of [['/404.html', 'main svg'], ['/atlas/', 'canvas[data-angle]']]) test(`Dark theme hydrates without rendering mismatches on ${route}`, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('pageerror', error => errors.push(error.message));
