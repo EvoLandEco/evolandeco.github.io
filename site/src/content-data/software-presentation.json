@@ -121,8 +121,8 @@
     "summary": "Explore hybrid movement networks and their higher-order statistics.",
     "stack": [
       "JavaScript",
-      "D3.js",
-      "Turf.js"
+      "Networks",
+      "Simulation"
     ],
     "links": [
       {

@@ -29,17 +29,18 @@
               Netherlands COROP map (40 regions).<sup><a href="#ref13">[13]</a></sup>
               You can pick a focal COROP to keep at farm resolution, tune
               persistence and birth probabilities, and explore: TEA/TNA
-              (edge/node turnover), π-mass (F vs R), and a magnetic Laplacian
-              spectrum heatmap.
+              (edge/node turnover), π-mass (F vs R), and the magnetic Laplacian
+              spectrum.
             </p>
 
             <div class="alert alert-info mt-3" role="alert">
-              <strong><i class="fa-solid fa-info-circle me-2"></i>Performance
-                note:</strong>
-              Magnetic spectra are the most expensive step. The simulator shows
-              other panels first; spectra compute last. You can cancel spectra
-              by hovering the progress badge inside the network panel and
-              clicking “Cancel”.
+              <strong><i class="fa-solid fa-info-circle me-2"></i>Using
+                it:</strong>
+              Press a region on the map to open it farm by farm. Drag a blue
+              number in the text to change a setting. The random seed stays the
+              same, so what changes in the network comes from that setting. Drag
+              across the bars under the map to move the map and the charts to
+              another day.
             </div>
 
             <div class="my-4">
@@ -286,9 +287,8 @@
             </p>
 
             <p>
-              A largest strongly connected component (LSCC, or LIC in the
-              simulator labels) is a set of nodes that can all reach one
-              another. But mutual reachability does not imply <em>closure</em>:
+              A largest strongly connected component (LSCC) is a set of nodes
+              that can all reach one another. But mutual reachability does not imply <em>closure</em>:
               probability may still leak out to nodes outside that component. A
               <em>largest closed strongly connected class</em> is both mutually
               reachable and non-escaping. That difference matters because in a
@@ -423,14 +423,12 @@
             <p>The simulator uses the reciprocal-imbalance phase $\Theta_{uv}=2\pi q\,(A_{uv}-A_{vu})/(A_{uv}+A_{vu})$, with zero phase when both weights are zero. Nearly balanced traffic produces a small phase; strongly one-sided traffic produces a larger one. The symmetric weight $A_s$ retains traffic magnitude. Magnetic Laplacians provide the broader framework for encoding direction through complex phases.<sup><a href="#ref10">[10]</a></sup><sup><a href="#ref12">[12]</a></sup></p>
 
             <p>
-              In the full-quality setting, the simulator computes the first
-              <em>K</em> eigenvalues of $L_q$ for each day on the full node set
-              and shows them as a heatmap across time. The fast setting uses an
-              active-node approximation and interpolates skipped days for
-              responsiveness. In directed graphs, changes in this spectrum can
-              reflect shifts in “circulation modes” (cycles, one-way backbones,
-              and directional community structure). The heatmap is therefore
-              best read as a direction-sensitive fingerprint. For formal
+              The simulator computes all eigenvalues of $L_q$ for each day on
+              the full node set and draws them as lines, one column per day. In
+              directed graphs, changes in this spectrum can reflect shifts in
+              “circulation modes” (cycles, one-way backbones, and directional
+              community structure). The spectrum is therefore best read as a
+              direction-sensitive fingerprint. For formal
               goodness-of-fit, however, a quantitative per-day spectral distance
               between observed and simulated networks—such as a distance between
               magnetic spectra or magnetic spectral densities—would be stronger
@@ -488,8 +486,8 @@
             <h3 class="mt-5 mb-3">NetSpectra: the Hybrid Simulator project</h3>
             <p class="mb-4">
               The simulator you just used is packaged as a standalone,
-              embeddable web app (D3 + Web Workers) for teaching and exploratory
-              analysis. I maintain it alongside the broader HerdLink
+              embeddable web app in a single HTML file for teaching and
+              exploratory analysis. I maintain it alongside the broader HerdLink
               ecosystem.
             </p>
 
@@ -498,7 +496,7 @@
   <div class="note-project-body">
     <h4>NetSpectra</h4>
     <p>Explore temporal livestock networks through linked maps, network statistics and spectral analysis.</p>
-    <span class="note-project-stack">JavaScript · D3.js · Networks</span>
+    <span class="note-project-stack">JavaScript · Simulation · Networks</span>
     <div class="article-actions">
       <a class="btn btn-primary" href="/blog/explore/hybrid-networks" target="_top">Explore <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
       <a class="btn" href="https://github.com/EvoLandEco/NetSpectra" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i> Source</a>

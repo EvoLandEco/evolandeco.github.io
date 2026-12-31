@@ -141,7 +141,7 @@ const technologyIcons = {
   "R": "r.svg", "Python": "python.svg", "PyTorch": "pytorch.svg", "C++": "cpp.svg", "Rcpp": "cpp.svg",
   "Vite": "vite.svg", "React": "react.svg", "JavaScript": "javascript.svg", "D3.js": "d3.svg",
 };
-const methodIcons = { "Agentic AI": BrainCircuit, "Stochastic block models": Network, "Simulation": ChartNoAxesCombined, "Turf.js": MapPin, "Phylogenetics": GitBranch, "Browser tools": Globe2 };
+const methodIcons = { "Agentic AI": BrainCircuit, "Stochastic block models": Network, "Simulation": ChartNoAxesCombined, "Networks": Network, "Phylogenetics": GitBranch, "Browser tools": Globe2 };
 const technologyAbbreviations: Record<string, string> = { "Stochastic block models": "SBM", "Simulation": "Sim", "JavaScript": "JS", "Phylogenetics": "Phylo" };
 export function SoftwareTerminal() {
   const panel = useRef<HTMLDivElement>(null);

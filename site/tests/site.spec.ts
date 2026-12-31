@@ -206,10 +206,8 @@ test("Album search and embedded technical articles", async ({ page }) => {
   await expect(article.locator(".blog-post-body")).toBeVisible();
   await expect(article.locator(".blog-post-body")).toContainText("Laplacian");
   const simulation = article.frameLocator("iframe").first();
-  await expect(simulation.locator("#mapSvg")).toBeVisible();
-  await expect
-    .poll(() => simulation.locator("#mapSvg path").count(), { timeout: 30000 })
-    .toBeGreaterThan(0);
+  await expect(simulation.locator("#map")).toBeVisible();
+  await expect(simulation.locator("#say")).toContainText(/Day \d+ has \d+ movements/);
   await expect
     .poll(() =>
       page
@@ -412,10 +410,10 @@ test("Globe callout opens ATLAS in the same tab", async ({ page }) => {
   await expect(page).toHaveURL(/\/atlas\/$/);
 });
 
-test("Embedded notes and explorations share controls and follow the site theme", async ({ page }) => {
+test("Embedded notes share controls and follow the site theme", async ({ page }) => {
   const legacyRequests: string[] = [];
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/legacy/')) legacyRequests.push(request.url()); });
-  const paths = ['/writing/herdlink', '/writing/integrating-pytorch-models-in-r-package', '/writing/hybrid-corop-farm', '/writing/protocol-transforming-phylogeny-to-gcn', '/writing/subspecies-level-diversification', '/writing/convert-html-to-pdf-with-nodejs-and-puppeteer', '/blog/explore/evolab', '/blog/explore/hybrid-networks', '/blog/explore/spatial-hex-lab', '/blog/explore/hexagon-grid'];
+  const paths = ['/writing/herdlink', '/writing/integrating-pytorch-models-in-r-package', '/writing/hybrid-corop-farm', '/writing/protocol-transforming-phylogeny-to-gcn', '/writing/subspecies-level-diversification', '/writing/convert-html-to-pdf-with-nodejs-and-puppeteer'];
   for (const path of paths) {
     await page.goto(path);
     await expect(page.getByText('Original article', { exact: true })).toHaveCount(0);
@@ -431,11 +429,6 @@ test("Embedded notes and explorations share controls and follow the site theme",
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(legacyRequests).toEqual([]);
-  await page.goto('/blog/explore/evolab');
-  const sim = page.frameLocator('.exploration-frame');
-  await sim.locator('#stepButton').click();
-  await sim.locator('#resetButton').click();
-  await expect(sim.locator('#startButton')).toBeEnabled();
   await page.goto('/writing/integrating-pytorch-models-in-r-package');
   await page.frameLocator('article > iframe').locator('#toggleAll').click();
 });
