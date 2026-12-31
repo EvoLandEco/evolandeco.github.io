@@ -69,7 +69,7 @@ ${process.env.SITE_INDEXABLE === "true" ? "" : '<meta name="robots" content="noi
 <body>
 <div class="foot" data-page data-view="${view}">
 <header class="leave"><a class="out" href="/#footprint"><img src="/home/portrait.webp" width="36" height="36" alt=""><b>Back<span> to the website</span></b></a><strong>Footprint</strong>${lamp}</header>
-<${main[0]} class="hall"><div class="left"><div class="side">${hall.side ?? ""}</div><div class="orb">${hall.map ?? ""}</div></div><div class="rows">${hall.rows ?? ""}</div></${main[0]}>
+<${main[0]} class="hall"><div class="left"><div class="intro">${hall.side ?? ""}</div><div class="orb">${hall.map ?? ""}</div></div><div class="photos">${hall.rows ?? ""}</div></${main[0]}>
 <${main[1]} class="viewer"${viewer ? "" : " hidden"}>${viewer}</${main[1]}>
 </div>
 <script src="/home/footprint.js"></script>

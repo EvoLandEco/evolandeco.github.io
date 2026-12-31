@@ -19,6 +19,22 @@ test("Home reads well at every width and in both themes", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Every figure of Home is as wide as its place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.locator("#footprint .eye").first()).toBeAttached();
+    // "flow" lies between two columns of buttons and "rings" shares its place with text
+    const narrow = await page.locator("svg[id]").evaluateAll(figures => figures.filter(figure => {
+      const place = figure.parentElement!.getBoundingClientRect().width;
+      return !["flow", "rings"].includes(figure.id) && figure.getBoundingClientRect().width < place - 1;
+    }).map(figure => figure.id));
+    expect(narrow, `${width} pixels`).toEqual([]);
+    expect((await page.locator("#rings").boundingBox())!.width).toBeGreaterThan(300);
+  }
+});
+
 test("Home offers the CV at the top and again in the bar", async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");

@@ -233,7 +233,7 @@ const views = {
   },
   // one photograph, with the way to the ones before and after it
   photo(s, n, tag = 'h2') {
-    const q = s.photos[n], turn = (d, name, rel) => { const o = s.photos[n + d]; return o ? `<a class="turn" rel="${rel}" href="${sheet(o)}" aria-label="${name}">${chevron(d)}</a>` : `<span class="turn off">${chevron(d)}</span>`; };
+    const q = s.photos[n], turn = (d, name, rel) => { const o = s.photos[n + d]; return o ? `<a class="arrow" rel="${rel}" href="${sheet(o)}" aria-label="${name}">${chevron(d)}</a>` : `<span class="arrow off">${chevron(d)}</span>`; };
     return `<a class="shut" href="${ROOT + s.key}/" data-up aria-label="Close, back to ${s.name}">${cross}</a>`
       + `<div class="frame"><img src="${large(q.id)}" width="${q.w}" height="${q.h}" alt="${safe(q.title)}, ${PLACES[q.i][0]}" style="--a:${(q.w / q.h).toFixed(4)};background-image:url(${thumb(q.id)})"></div>`
       + `<div class="tell"><div><${tag} tabindex="-1">${safe(q.title)}</${tag}><p>${PLACES[q.i][0]}, ${day(q.date)}</p></div><div class="steps">${turn(-1, 'Previous photograph', 'prev')}<div class="ticks" role="img" aria-label="${n + 1} of ${s.photos.length}">${s.photos.map((_, i) => i === n ? '<b></b>' : '<i></i>').join('')}</div>${turn(1, 'Next photograph', 'next')}</div></div>`;
@@ -255,7 +255,7 @@ function flight(el, from) {
 }
 
 function stage(root, { url }) {
-  const part = name => root.querySelector('.' + name), hall = part('hall'), side = part('side'), rows = part('rows'), viewer = part('viewer'), orb = part('orb');
+  const part = name => root.querySelector('.' + name), hall = part('hall'), side = part('intro'), rows = part('photos'), viewer = part('viewer'), orb = part('orb');
   let lib = null, now = null, kept = 0, landing = null; // kept: how far the page beside the whole map was scrolled; landing: a photograph on its way back
   if (!orb.firstChild) orb.innerHTML = drawMap(true);
   const map = liveMap(orb, { isOpen: true, go: i => lib ? to({ key: PLACES[i][1] }) : location.href = album(i),
@@ -397,7 +397,7 @@ function section(el, { lamp }) {
   function build() {
     dialog = document.createElement('div'); dialog.className = 'foot'; dialog.hidden = true;
     for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Footprint']]) dialog.setAttribute(k, v);
-    dialog.innerHTML = '<div class="leave"><button class="out" type="button"><img src="/home/portrait.webp" width="36" height="36" alt=""><b>Back<span> to the website</span></b></button><strong>Footprint</strong></div><div class="hall"><div class="left"><div class="side"></div><div class="orb"></div></div><div class="rows"></div></div><div class="viewer" hidden></div>';
+    dialog.innerHTML = '<div class="leave"><button class="out" type="button"><img src="/home/portrait.webp" width="36" height="36" alt=""><b>Back<span> to the website</span></b></button><strong>Footprint</strong></div><div class="hall"><div class="left"><div class="intro"></div><div class="orb"></div></div><div class="photos"></div></div><div class="viewer" hidden></div>';
     dialog.querySelector('.leave').append(lamp()); dialog.querySelector('.out').addEventListener('click', leave); document.body.append(dialog); dialog.hidden = false;
     s = stage(dialog, { url: v => '#footprint/' + (v.key ? v.key + (v.id ? `/photo-${v.id}` : '') : 'world') });
   }
@@ -419,7 +419,7 @@ function section(el, { lamp }) {
     if (still()) return finish();
     const to = box(orb), b = box(s.orb);
     if (!s.now.key) { s.map.turn(to.w, map.at, true); play(s.orb, [{ transformOrigin: '0 0', transform: 'none' }, { transformOrigin: '0 0', transform: `translate(${to.x - b.x}px,${to.y - b.y}px) scale(${to.w / b.w})` }], { fill: 'both' }); }
-    for (const part of dialog.querySelectorAll(s.now.key ? '.left,.rows,.frame,.tell,.shut' : '.side')) play(part, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' });
+    for (const part of dialog.querySelectorAll(s.now.key ? '.left,.photos,.frame,.tell,.shut' : '.intro')) play(part, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' });
     play(dialog.querySelector('.leave'), [{ transform: 'none' }, { transform: 'translateY(-100%)' }], { fill: 'both' });
     play(dialog, [{ clipPath: 'inset(0)' }, { clipPath: band() }], { fill: 'both' }).onfinish = () => finish && finish();
   }
