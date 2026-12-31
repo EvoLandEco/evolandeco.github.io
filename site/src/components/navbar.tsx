@@ -6,10 +6,10 @@ import Link from "next/link";
 import { ProfileCard } from "./profile-card";
 import portfolio from "@/content-data/portfolio.json";
 import { usePathname } from "next/navigation";
-import { House, FlaskConical, BookOpen, Code2, MapPin, NotebookPen, FileDown, Mail, Clock3, Orbit } from "lucide-react";
+import { House, FlaskConical, BookOpen, Code2, MapPin, FileDown, Mail, Clock3, Orbit } from "lucide-react";
 import { Dock, DockIcon } from "./magicui/dock";
 import data from "@/content-data/ui-content.json";
-const icons = [House, FlaskConical, BookOpen, Code2, NotebookPen, MapPin];
+const icons = [House, FlaskConical, BookOpen, Code2, MapPin];
 function subscribeWidth(notify: () => void) {
   const media = matchMedia("(min-width: 768px)");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,7 +24,6 @@ export default function Navbar() {
     : path.startsWith("/research") ? "Research"
     : path.startsWith("/publications") ? "Publications"
     : path.startsWith("/software") ? "Software"
-    : path.startsWith("/blog") || path.startsWith("/writing") ? "Blog"
     : path.startsWith("/photography") ? "Footprint"
     : data.navigation.find((item) => item.path === path)?.label;
 
@@ -47,7 +46,7 @@ export default function Navbar() {
       >
         {data.navigation.map((n, i) => {
           const Icon = icons[i];
-          const active = n.path !== "/" && (path.startsWith(n.path) || (n.path === "/blog" && path.startsWith("/writing")));
+          const active = n.path !== "/" && path.startsWith(n.path);
           return (
             <Tooltip key={n.path}>
               <TooltipTrigger asChild>

@@ -51,19 +51,25 @@ test("Explorations fit a phone and a wide screen in both themes", async ({ page 
       }
 });
 
-test("Framed explorations follow the theme of the page around them", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("Explorations follow the theme of Home and lead back to it", async ({ page, request }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   for (const slug of tools) {
-    await page.goto(`/blog/explore/${slug}`);
-    const tool = page.frameLocator(".exploration-frame");
+    await page.goto("about:blank");
+    await page.goto(`/#${slug}`);
+    const dialog = page.getByRole("dialog");
+    const tool = dialog.frameLocator("iframe");
     await expect(tool.locator(".view canvas").first()).toBeVisible();
-    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    await expect(tool.locator(".bar")).toBeHidden();
+    const lamp = dialog.getByRole("button", { name: "Dark colours" });
+    await lamp.click();
     await expect(tool.locator("html")).toHaveClass(/dark/);
     await expect(tool.locator("body")).toHaveCSS("background-color", "rgb(22, 11, 30)");
-    await page.evaluate(() => document.documentElement.classList.remove("dark"));
+    await lamp.click();
     await expect(tool.locator("html")).not.toHaveClass(/dark/);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.getByRole("link", { name: "All explorations" })).toHaveAttribute("href", "/#explorations");
+
+    await page.goto(`/explorations/${slug}.html`);
+    await expect(page.getByRole("link", { name: "Back to the website" })).toHaveAttribute("href", "/#explorations");
+    // the address that the tool had in earlier links
+    expect(await (await request.get(`/blog/explore/${slug}/`)).text()).toContain(`url=/explorations/${slug}.html`);
   }
 });

@@ -204,11 +204,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .recent li>span{color:var(--mute);white-space:nowrap}
 .recent p{grid-column:1;font-size:16px;line-height:1.45;color:var(--mute)}
 @media (max-width:640px){.recent p{grid-column:1/-1}}
-/* an exploration has a small drawing in front of it */
-.shown li{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:20px}
-.shown p,.shown a{grid-column:2}.mini{grid-row:1/3;width:132px;height:92px;background:var(--field)}
-@media (max-width:640px){.shown p{grid-column:2/-1}.mini{width:99px;height:69px}.shown li{column-gap:16px}}
-#blog .go{margin-top:8px;border-top:1px solid var(--line);padding-top:14px}#blog .go a{font-weight:600;line-height:32px}
 
 /* ---------- research ---------- */
 .head{margin-bottom:clamp(36px,4.4vw,64px)}
@@ -295,6 +290,53 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .refs{row-gap:28px}
 .legend{margin-top:28px}
 .tally a{margin-left:.35em}
+
+/* ---------- explorations ----------
+   Four panels, each on the ground of its tool. A press opens the tool over the whole window, under a bar with the way back.
+   The sizes of the bar are those of the pages of the tools. */
+#explorations .band{padding-bottom:clamp(30px,3.4vw,48px)}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.show{--g:light-dark(#f9c4c8,#2c1236);--c:light-dark(#150f45,#ffeff0);display:grid;grid-template-rows:auto minmax(0,1fr);position:relative;height:clamp(500px,68vh,720px);background:var(--g);color:var(--c)}
+#hybrid-networks{--g:light-dark(#1d2ccf,#18207f);--c:#fff}#spatial-hex-lab{--g:#150f45;--c:#ffeff0}#hexagon-grid{--g:light-dark(#e3dbfb,#221940)}
+.words{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-content:start;padding:clamp(24px,2.7vw,40px) clamp(20px,3vw,48px) clamp(12px,1.4vw,20px)}
+.show:nth-child(odd) .words{padding-left:max(var(--side),calc(50vw - 620px))}
+.show:nth-child(even) .words{padding-right:max(var(--side),calc(50vw - 620px))}
+.show h3{grid-column:1/-1;font-size:clamp(28px,3.1vw,46px);line-height:1;letter-spacing:-.03em}
+.show h3 a{color:inherit;text-decoration:none}
+.show h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.show h3 a:focus-visible{outline:0}.show h3 a:focus-visible::after{outline:4px solid var(--c);outline-offset:-10px}
+.show p{font-size:18px;line-height:1.42;max-width:29em}
+.knock{align-self:start;display:flex;align-items:center;gap:10px;height:48px;padding:0 17px 0 23px;border-radius:24px;background:var(--c);color:var(--g);font-weight:600;font-size:17px}
+.knock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.knock path{transition:transform .2s}
+.show:hover .knock path:first-child,.show:focus-within .knock path:first-child{transform:translate(2px,-2px)}
+.show:hover .knock path:last-child,.show:focus-within .knock path:last-child{transform:translate(-2px,2px)}
+.room{position:relative;background:var(--g)}
+.room picture{position:absolute;inset:0}.room img{width:100%;height:100%;object-fit:contain}
+.room .dark{display:none}
+:root[data-theme=dark] .room .dark{display:block}:root[data-theme=dark] .room .light{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .room .dark{display:block}:root:not([data-theme=light]) .room .light{display:none}}
+.room iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s;color-scheme:normal}
+.live .room iframe{opacity:1}.live .room picture{visibility:hidden}
+/* the same frame, opened */
+.playing{overflow:hidden}
+.large .room{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);transform-origin:0 0}
+.large .room picture{display:none!important}
+.large .room iframe{position:static;flex:1;height:auto}
+.leave{flex:none;display:flex;align-items:center;gap:18px;height:60px;padding-inline:clamp(16px,2vw,28px)}
+.leave strong{font:600 25px/1 var(--display);letter-spacing:-.028em;white-space:nowrap}
+.leave ul{display:flex;gap:clamp(12px,1.7vw,24px);margin-left:auto}
+.leave li button{padding:0;border:0;background:none;font-weight:500;line-height:44px;white-space:nowrap}
+.leave li button:hover{box-shadow:inset 0 -3px 0 var(--herd)}
+.out{flex:none;display:flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 4px;margin-left:-4px;border:0;border-radius:22px;background:var(--blue);color:#fff;white-space:nowrap;transition:background .15s}
+.out img{width:36px;height:36px;border-radius:50%}.out b{font-weight:inherit}
+.out:hover{background:var(--night)}.out:focus-visible{border-radius:22px}
+.wait{flex:1;display:grid;place-items:center;font-size:17px;color:var(--mute)}.large.live .wait{display:none}
+.large:not(.live) iframe{position:absolute;visibility:hidden}
+@media (max-width:900px){.leave ul{display:none}.leave strong{flex:1;font-size:clamp(20px,5.9vw,25px)}}
+@media (max-width:820px){.quad{grid-template-columns:minmax(0,1fr)}.show{height:auto;grid-template-rows:auto 84vw}.show:nth-child(n) .words{padding:26px var(--side) 14px}.show h3{font-size:min(30px,7.2vw)}.show p{font-size:17px}}
+@media (max-width:640px){.leave{gap:12px}.leave strong{font-size:16px;line-height:1.12;letter-spacing:-.012em;white-space:normal}.out{gap:8px;padding-right:14px;font-size:15px}}
+@media (max-width:374px){.out span{display:none}}
 
 /* ---------- career ---------- */
 .key{margin-top:16px;max-width:46em}
@@ -387,8 +429,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media print{
   :root{color-scheme:light}
   body{font-size:10.5pt}
-  .bar,.skip,.take,.act,.knob,.pick,.note,.ctl,.ctl2,.tally3,#study,.trace,#flowbox,.end .take{display:none!important}
+  .bar,.skip,.quad .room,.knock,.take,.act,.knob,.pick,.note,.ctl,.ctl2,.tally3,#study,.trace,#flowbox,.end .take{display:none!important}
   .paper{display:block;grid-column:2/4;padding-bottom:14pt}
+  .show{height:auto;grid-template-rows:auto}
   .band{padding-block:20pt}.band,article,.post,.tool{break-inside:avoid-page}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }

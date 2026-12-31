@@ -36,9 +36,63 @@ test("Home opens without JavaScript", async ({ browser, baseURL }) => {
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  for (const id of ["research", "tools", "publications", "blog", "career", "funding", "teaching"])
+  for (const id of ["research", "tools", "publications", "explorations", "career", "funding", "teaching"])
     await expect(page.locator(`#${id} h2`).first()).toBeVisible();
   await context.close();
+});
+
+test("An exploration opens over Home and leads back to it", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  for (const [width, height] of [[1440, 900], [390, 844]])
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      const link = page.locator("#hybrid-networks h3 a");
+      await link.click();
+      const tool = page.getByRole("dialog", { name: "Hybrid network simulator" });
+      await expect(tool.frameLocator("iframe").locator("#say")).toContainText(/movements/);
+      await expect(page).toHaveURL(/\/#hybrid-networks$/);
+      expect(await tool.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+      // the page behind it cannot be reached
+      await expect(page.locator("#research")).toHaveAttribute("inert");
+      const back = tool.getByRole("button", { name: "Back to the website" });
+      await expect(back).toBeFocused();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+      await back.click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(link).toBeFocused();
+      await expect(page.locator("#research")).not.toHaveAttribute("inert");
+    }
+  expect(errors).toEqual([]);
+});
+
+test("Escape, the browser's way back and a direct link work for the explorations", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  await page.locator("#evolab h3 a").click();
+  await expect(dialog).toHaveAccessibleName("EvoLab");
+  await dialog.frameLocator("iframe").locator(".play").focus();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.locator("#evolab h3 a").click();
+  await dialog.getByRole("button", { name: "Hexagon grid" }).click();
+  await expect(dialog).toHaveAccessibleName("Hexagon grid simulation");
+  await expect(page).toHaveURL(/#hexagon-grid$/);
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await page.goto("about:blank");
+  await page.goto("/#spatial-hex-lab");
+  await expect(dialog).toHaveAccessibleName("Spatial Hex Lab");
+  await expect(dialog.frameLocator("iframe").locator("#say")).toContainText(/individuals/);
+  await dialog.getByRole("button", { name: "Back to the website" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("#spatial-hex-lab")).toBeInViewport();
 });
 
 test("The theme chosen on Home holds on the other pages", async ({ page }) => {
@@ -55,7 +109,7 @@ test("The theme chosen on Home holds on the other pages", async ({ page }) => {
 test("Home leads to the site's own pages", async ({ page }) => {
   await page.goto("/");
   const links = await page.locator('a[href^="/"]').evaluateAll(all => [...new Set(all.map(a => a.getAttribute("href")!))]);
-  for (const path of ["/atlas/", "/blog/", "/photography/", "/explorations/evolab.html", "/explorations/hybrid-networks.html", "/explorations/spatial-hex-lab.html", "/explorations/hexagon-grid.html"])
+  for (const path of ["/atlas/", "/photography/", "/explorations/evolab.html", "/explorations/hybrid-networks.html", "/explorations/spatial-hex-lab.html", "/explorations/hexagon-grid.html"])
     expect(links).toContain(path);
   for (const path of links) expect((await page.request.get(path)).status(), path).toBe(200);
 });

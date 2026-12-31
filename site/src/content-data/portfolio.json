@@ -79,12 +79,6 @@
       "migrating": false
     },
     {
-      "label": "Blog",
-      "path": "/blog",
-      "icon": "NotebookPen",
-      "migrating": false
-    },
-    {
       "label": "Footprint",
       "path": "/photography",
       "icon": "Camera",

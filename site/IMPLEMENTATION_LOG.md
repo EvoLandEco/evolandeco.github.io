@@ -11,7 +11,7 @@ The website is a static Next.js export for GitHub Pages at https://qtj.me. Websi
 - `pnpm check:export`: local HTML links, resource paths, custom domain and static-hosting files.
 - `pnpm test:e2e`: desktop/mobile layouts, themes, navigation, accessibility and interactions against the static preview.
 
-Blog and Footprint are accessible from the main navigation, with their detail pages included in the sitemap. Photo examples are separate from personal travel counts.
+Footprint is accessible from the main navigation, with its detail pages included in the sitemap. Photo examples are separate from personal travel counts.
 
 ## Publishing
 

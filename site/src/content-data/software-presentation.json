@@ -115,7 +115,7 @@
   {
     "id": "netspectra",
     "title": "NetSpectra",
-    "href": "/blog/explore/hybrid-networks",
+    "href": "/explorations/hybrid-networks.html",
     "image": "/art/netspectra-refined.webp",
     "status": "Research software",
     "summary": "Explore hybrid movement networks and their higher-order statistics.",
@@ -127,7 +127,7 @@
     "links": [
       {
         "label": "Website",
-        "url": "/blog/explore/hybrid-networks"
+        "url": "/explorations/hybrid-networks.html"
       },
       {
         "label": "Source",
@@ -138,7 +138,7 @@
   {
     "id": "evolab",
     "title": "EvoLab",
-    "href": "/blog/explore/evolab",
+    "href": "/explorations/evolab.html",
     "image": "/art/evolab-refined.webp",
     "status": "Research software",
     "summary": "Explore lineage diversification and reconstruct evolutionary trees.",
@@ -150,7 +150,7 @@
     "links": [
       {
         "label": "Website",
-        "url": "/blog/explore/evolab"
+        "url": "/explorations/evolab.html"
       },
       {
         "label": "Source",

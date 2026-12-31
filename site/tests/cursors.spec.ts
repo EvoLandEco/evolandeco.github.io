@@ -47,9 +47,9 @@ for (const colorScheme of ['light', 'dark'] as const) test(`Cursor set preserves
   await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
   await expect(page.getByRole('tab', { name: 'Trends', exact: true })).toHaveCSS('cursor', 'pointer');
   await page.emulateMedia({ forcedColors: 'none' });
-  await page.goto('/reading/protocol-transforming-phylogeny-to-gcn.html');
+  await page.goto('/photography/');
   await expect(page.locator('html')).toHaveCSS('cursor', /data:image\/svg\+xml/);
-  await expect(page.locator('input[type="number"]').first()).toHaveCSS('cursor', /16 16, text/);
+  await expect(page.getByLabel('Search collections')).toHaveCSS('cursor', /16 16, text/);
 
   const css = readFileSync('public/cursors.css', 'utf8');
   const states = [...css.matchAll(/--cursor-([a-z-]+): url\("([^"]+)"\) (\d+) (\d+), ([a-z-]+);/g)];

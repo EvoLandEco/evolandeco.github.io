@@ -20,8 +20,6 @@ Geist is served locally through the `geist` package. Its SIL Open Font License i
 
 Professional content derives from the owner-approved CV at `public/Tianjian-Qin-CV.pdf` and the project sources recorded in `src/content-data/portfolio.json`. CV source files and private working documents stay local. The personal photograph seed contains no confirmed travel records.
 
-The six technical notes live in `content/writing`, with reading documents in `public/reading` and simulations in `public/explorations`. Article dependencies are contained in `public/notebook-assets`; each simulation is one file without dependencies. Technical notes use an isolated reading document to retain their mathematical typesetting and interactive examples within the site shell. The reading view has matching typography, surfaces and project art; the complete text is also rendered on the server.
-
 Stock photography comes from [Lorem Picsum](https://picsum.photos), with original photographer credits from its image information endpoints. Per-image sources, credits and file checksums are recorded in `evidence/asset-provenance.json`. The UI explicitly labels these as sample images.
 
 The four project illustrations were generated with the built-in image generation tool and saved under `public/art/`. They are abstract visual identifiers. The prompt set is below.

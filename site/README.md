@@ -19,7 +19,7 @@ pnpm build
 pnpm start
 ```
 
-The six destinations are Home, Research, Publications, Software, Blog and Footprint. Home is a static document, `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. `/about` redirects to Home. Blog collects six technical notes. Article documents live in `public/reading`, with server-rendered article bodies in `content/writing` and their assets in `public/notebook-assets`. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
+The five destinations are Home, Research, Publications, Software and Footprint. Home is a static document, `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. `/about` redirects to Home. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. Home shows them side by side and opens each over the whole window. The pages in `public/blog/explore` forward earlier links to them. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
 
 ## Content
 
@@ -139,7 +139,7 @@ The consumer schema in `src/lib/atlas-intelligence.ts` follows ATLAS’s `script
 
 The repository workflow `.github/workflows/pages.yml` validates and builds changes under `site/`. Pull requests run the checks; pushes to `main` also publish the artifact through GitHub Pages. In repository Settings → Pages, select **GitHub Actions** as the source and retain **qtj.me** as the custom domain. The export includes `CNAME` and `.nojekyll`. DNS must continue pointing to GitHub Pages.
 
-The build uses `SITE_ORIGIN=https://qtj.me` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. Blog and Footprint are public sections. The sitemap includes technical notes, interactive explorations, albums and individual photographs.
+The build uses `SITE_ORIGIN=https://qtj.me` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. The sitemap includes the interactive explorations, albums and individual photographs.
 
 `/NetForge/` is a separate project documentation site on the same domain. This workflow publishes only `site/out` and makes no changes to that project. Confirm that its URL remains reachable after deployment.
 

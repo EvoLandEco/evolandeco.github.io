@@ -1,7 +1,7 @@
 import photography from "../src/content-data/photography-public.json";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const routes = ["/research", "/publications", "/software", "/blog", "/photography"];
+const routes = ["/research", "/publications", "/software", "/photography"];
 test("Desktop and mobile layouts, themes, navigation and accessibility", async ({
   page,
 }) => {
@@ -17,7 +17,7 @@ test("Desktop and mobile layouts, themes, navigation and accessibility", async (
         await expect(page.locator("h1")).toBeVisible();
         await expect(
           page.getByTestId("primary-navigation").locator(".site-dock").getByRole("link"),
-        ).toHaveCount(7);
+        ).toHaveCount(6);
         await expect
           .poll(() =>
             page.evaluate(
@@ -159,32 +159,13 @@ test("Unknown and private routes return 404; details remain readable", async ({
     }
 });
 
-test("Album search and embedded technical articles", async ({ page }) => {
+test("Album search", async ({ page }) => {
   await page.goto("/photography");
   await page.getByLabel("Search collections").fill("zz-no-album");
   await expect(page.locator("[data-album-id]:visible")).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("No matching albums");
   await page.getByRole("button", { name: "Reset search" }).click();
   await expect(page.locator("[data-album-id]:visible")).toHaveCount(photography.albums.length);
-  await page.goto("/writing/hybrid-corop-farm");
-  const article = page.frameLocator("iframe").first();
-  await expect(article.locator(".blog-post-body")).toBeVisible();
-  await expect(article.locator(".blog-post-body")).toContainText("Laplacian");
-  const simulation = article.frameLocator("iframe").first();
-  await expect(simulation.locator("#map")).toBeVisible();
-  await expect(simulation.locator("#say")).toContainText(/Day \d+ has \d+ movements/);
-  await expect
-    .poll(() =>
-      page
-        .locator("iframe")
-        .first()
-        .evaluate((el) => el.clientHeight),
-    )
-    .toBeGreaterThan(1200);
-  await page.screenshot({
-    path: "evidence/article-hybrid-corop-farm.png",
-    fullPage: true,
-  });
 });
 
 test("Portrait profile preview supports hover, keyboard and tap", async ({ page }) => {
@@ -288,7 +269,7 @@ test('Theme button switches and remembers the selected appearance', async ({ pag
 
 test('Header labels appear only when the bottom dock has enough room', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const [route, label] of [['/research', 'Research'], ['/publications', 'Publications'], ['/software', 'Software'], ['/blog', 'Blog'], ['/photography', 'Footprint']]) {
+  for (const [route, label] of [['/research', 'Research'], ['/publications', 'Publications'], ['/software', 'Software'], ['/photography', 'Footprint']]) {
     await page.goto(route);
     await expect(page.locator('.dock-page-label')).toHaveText(label);
     await expect(page.locator('.dock-page-label')).toBeHidden();
@@ -319,69 +300,13 @@ test("Research glyph background pauses offscreen and respects reduced motion", a
   await expect(glyphs).toHaveAttribute("data-motion-state", "paused");
 });
 
-test("Blog groups notes by subject with working reader routes", async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/blog");
-  expect(await page.locator('.site-dock a').evaluateAll(links => links.map(a => a.getAttribute('href')))).toEqual(['/', '/research/', '/publications/', '/software/', '/blog/', '/photography/', '/atlas/']);
-  await expect(page.locator('.blog-experiment')).toHaveCount(0);
-  await expect(page.locator('.blog-category-heading')).toHaveText(['Development', 'Networks', 'Machine learning', 'Evolution']);
-  await expect(page.locator('.blog-note')).toHaveCount(6);
-  await page.getByRole('button', { name: 'Machine learning 2', exact: true }).click();
-  await expect(page.locator('.blog-note')).toHaveCount(2);
-  await expect(page.locator('.blog-category-heading')).toHaveText(['Machine learning']);
-  await page.getByRole('button', { name: 'All notes 6', exact: true }).click();
-  await expect(page.locator('.blog-note')).toHaveCount(6);
-  const notes = await page.locator('.blog-note').evaluateAll(links => links.map(a => a.getAttribute('href')!));
-  for (const href of notes) {
-    const response = await page.goto(href);
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('.site-dock a[href="/blog/"]')).toBeVisible();
-    await expect(page.locator('article > iframe')).toBeVisible();
-    for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      const body = page.frameLocator('article > iframe').locator('body');
-      await expect(body).toContainText(/\S/);
-      await expect.poll(() => body.evaluate(el => {
-        const root = el.ownerDocument.documentElement;
-        return root.scrollHeight - root.clientHeight;
-      })).toBe(0);
-      await expect.poll(() => body.evaluate(el => {
-        const doc = el.ownerDocument;
-        return doc.defaultView!.innerWidth - doc.documentElement.clientWidth;
-      })).toBe(0);
-    }
-  }
-  expect(errors).toEqual([]);
-  await page.goto('/blog/explore/evolab');
-  await expect(page.locator('.exploration-frame')).toHaveAttribute('src', '/explorations/evolab.html');
-  await page.goto('/software');
-  await expect(page.getByRole('heading', { name: 'Technical notes' })).toHaveCount(0);
-});
-
-test("Embedded notes share controls and follow the site theme", async ({ page }) => {
-  const legacyRequests: string[] = [];
-  page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/legacy/')) legacyRequests.push(request.url()); });
-  const paths = ['/writing/herdlink', '/writing/integrating-pytorch-models-in-r-package', '/writing/hybrid-corop-farm', '/writing/protocol-transforming-phylogeny-to-gcn', '/writing/subspecies-level-diversification', '/writing/convert-html-to-pdf-with-nodejs-and-puppeteer'];
-  for (const path of paths) {
-    await page.goto(path);
-    await expect(page.getByText('Original article', { exact: true })).toHaveCount(0);
-    const frame = page.frameLocator('main iframe').first();
-    await expect(frame.locator('[href^="/legacy/"], [src^="/legacy/"]')).toHaveCount(0);
-    await expect(frame.locator('link[href="/reading/controls.css"]')).toHaveCount(1);
-    await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await expect(frame.locator('html')).toHaveClass(/dark/);
-    await expect(frame.locator('body')).toHaveCSS('color', 'rgb(232, 237, 245)');
-    await page.evaluate(() => document.documentElement.classList.remove('dark'));
-    await expect(frame.locator('html')).not.toHaveClass(/dark/);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
-  expect(legacyRequests).toEqual([]);
-  await page.goto('/writing/integrating-pytorch-models-in-r-package');
-  await page.frameLocator('article > iframe').locator('#toggleAll').click();
+test("The dock leads to the sections of the site", async ({ page, request }) => {
+  await page.goto("/software/");
+  const links = await page.locator('.site-dock a').evaluateAll(all => all.map(a => a.getAttribute('href')!));
+  expect(links).toEqual(['/', '/research/', '/publications/', '/software/', '/photography/', '/atlas/']);
+  for (const path of links) expect((await request.get(path)).status(), path).toBe(200);
+  for (const tool of ['evolab', 'hybrid-networks'])
+    await expect(page.locator(`.terminal-links a[href="/explorations/${tool}.html"]`)).toHaveCount(1);
 });
 
 test("Country map pins and albums are linked and covers show a lens", async ({ page }) => {
@@ -431,15 +356,13 @@ test("Animated theme switcher persists the selected theme", async ({ page }) => 
 });
 
 
-test("Blog and Footprint are available from the dock", async ({ page }) => {
-  for (const path of ['/blog/', '/photography/']) {
-    await page.goto('/research/');
-    const item = page.locator(`.site-dock a[href="${path}"]`);
-    await expect(item).not.toHaveAttribute('aria-disabled');
-    await item.click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/);
-  }
+test("Footprint is available from the dock", async ({ page }) => {
+  await page.goto('/research/');
+  const item = page.locator('.site-dock a[href="/photography/"]');
+  await expect(item).not.toHaveAttribute('aria-disabled');
+  await item.click();
+  await expect(page).toHaveURL(/\/photography\/$/);
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/);
 });
 
 
@@ -463,7 +386,6 @@ test("Image placeholders cover delayed downloads and viewer navigation", async (
   });
   for (const [url, selector] of [
     ['/publications/', '.thesis-book img'],
-    ['/blog/', '.blog-note img'],
     ['/photography/', '.album-lens > img'],
     [photography.albums[0].href, '.photo-tile img'],
   ]) {

@@ -3,7 +3,8 @@
    one size; all are drawn again when the window changes. Every simulation is a pure function of a seed.
 
    In this file: the opening outbreak, the same outbreak as three models read it, three hosts, networks to share, a
-   tree of species, an invaded plot, what a study can settle, four small drawings, the career, early detection, methods and projects, Footprint, the bar. */
+   tree of species, an invaded plot, what a study can settle, the career, early detection, methods and projects, Footprint, the bar, light and dark,
+   the interactive explorations. */
 (() => {
 // a figure whose element is no longer in index.html draws into nothing, so any section can be removed
 const none = {}, $ = id => document.getElementById(id) || (none[id] ||= document.createElement('div'));
@@ -536,23 +537,6 @@ function aim(t) { const g = $('aim'); if (!g) return; if (t === null) return g.s
   $('restart').addEventListener('click', () => { study.seed += 1 + Math.floor(Math.random() * 9999); growStudy(); paintStudy(); });
 }
 
-/* ---------- Small drawings beside the interactive explorations: a tree, two levels of a network, two hexagon worlds ---------- */
-function minis() {
-  const at = k => document.querySelector(`[data-mini=${k}]`) || none, hex = (x, y, a) => 'M' + [0, 1, 2, 3, 4, 5].map(k => f1(x + a * Math.cos((k + .5) * Math.PI / 3)) + ' ' + f1(y + a * Math.sin((k + .5) * Math.PI / 3))).join('L') + 'Z';
-  // lineages: parent, split, height, end, alive
-  const T = [[null, 9, 20, 123, 1], [0, 22, 66, 123, 1], [0, 46, 40, 123, 1], [1, 42, 54, 84, 0], [1, 58, 81, 123, 1], [2, 70, 50, 104, 0], [0, 80, 11, 123, 1], [2, 92, 31, 123, 1], [4, 90, 73, 123, 1]];
-  at('tree').innerHTML = [...T].sort((a, b) => a[4] - b[4]).map(([p, x, y, end, alive]) => line(p === null ? `M${x} ${y}H${end}` : `M${x} ${T[p][2]}C${x + 7} ${T[p][2]} ${x + 1} ${y} ${x + 9} ${y}H${end}`, 4, alive ? 'blue' : 'miss')).join('');
-  // one region opened up into its farms, three seen from a distance
-  const F = [[24, 34], [44, 20], [66, 30], [72, 54], [52, 70], [28, 60], [47, 45]], far = [[106, 18], [119, 50], [101, 78]], tie = (a, b, col, wd) => line(`M${a}Q${(a[0] + b[0]) / 2 + (b[1] - a[1]) * .14} ${(a[1] + b[1]) / 2 - (b[0] - a[0]) * .14} ${b}`, wd, col);
-  at('levels').innerHTML = '<circle cx="48" cy="46" r="38" fill="var(--disc)"/>' + [[0, 1], [1, 2], [0, 5], [5, 4], [6, 5], [0, 6]].map(([a, b]) => tie(F[a], F[b], 'herd', 2)).join('') + tie(far[0], far[1], 'herd', 4) + [[6, 2], [6, 3], [3, 4]].map(([a, b]) => tie(F[a], F[b], 'blue', 2.4)).join('') + tie(F[2], far[0], 'blue', 4) + tie(F[3], far[1], 'miss', 4) + tie(F[4], far[2], 'blue', 4)
-    + F.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.4" fill="var(--${[2, 3, 4, 6].includes(i) ? 'blue' : 'herd'})"/>`).join('') + far.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9" fill="var(--${i === 1 ? 'herd' : 'blue'})"/>`).join('');
-  // hexagon worlds: a spreading front with gaps in the land, and one cell with its neighbours and some obstacles
-  const cells = a => { const out = [], dx = a * 1.732, dy = a * 1.5; for (let r = 0; r * dy < 92 + a; r++) for (let q = 0; q * dx < 132 + dx; q++) out.push([q * dx + (r % 2) * dx / 2, r * dy + 2]); return out; }, R = rng(17);
-  at('spread').innerHTML = cells(8.4).map(([x, y]) => { const d = Math.hypot(x - 34, (y - 50) * 1.1) / 74 + (R() - .5) * .3, gap = R() < .13 && d > .3; return `<path d="${hex(x, y, 7.6)}" fill="${gap ? 'var(--miss)' : d < .42 ? 'var(--blue)' : d < .78 ? 'var(--herd)' : 'var(--disc)'}"/>`; }).join('');
-  const big = cells(12.6), mid = big.reduce((m, c) => Math.hypot(c[0] - 66, c[1] - 46) < Math.hypot(m[0] - 66, m[1] - 46) ? c : m);
-  at('steps').innerHTML = big.map(([x, y]) => { const d = Math.hypot(x - mid[0], y - mid[1]); return `<path d="${hex(x, y, 11.5)}" fill="var(--${d < 1 ? 'night' : d < 23 ? 'blue' : R() < .24 ? 'miss' : 'band'})"/>`; }).join('');
-}
-
 /* ---------- Career as a dated lineage ----------
    One row per project: id of its section, name, start, end, the project it grew from, state, and articles as [year, 1 if a preprint]. */
 const NOW = 2026.96, homes = [['Nanjing', 2012.5], ['Beijing', 2016.71], ['Groningen', 2019.5], ['Wageningen', 2025]];
@@ -799,7 +783,7 @@ bar.addEventListener('focusout', e => { if (e.relatedTarget && !bar.contains(e.r
 const root = document.documentElement, night = matchMedia('(prefers-color-scheme:dark)'), lamp = $('theme'), TINT = { light: '#f9c4c8', dark: '#2c1236' };
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches;
 function showTheme() {
-  lamp.setAttribute('aria-pressed', String(isDark()));
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', String(isDark())));
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = TINT[root.dataset.theme || (m.media.includes('dark') ? 'dark' : 'light')]);
 }
 function setTheme(name, keep) {
@@ -807,22 +791,116 @@ function setTheme(name, keep) {
   if (keep) try { localStorage.setItem('theme', name); } catch { /* private window: the choice lasts until the page closes */ }
   showTheme();
 }
-lamp.addEventListener('click', () => {
+function switchTheme(e) {
   const flip = () => setTheme(isDark() ? 'light' : 'dark', true);
-  if (still || !document.startViewTransition) return flip();
+  if (still || root.classList.contains('playing') || !document.startViewTransition) return flip();
   // the other colours open as a circle from the switch; percentages keep it in place on scaled displays
-  const b = lamp.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, W = innerWidth, H = innerHeight, far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
+  const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, W = innerWidth, H = innerHeight, far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
   const at = `at ${x / W * 100}% ${y / H * 100}%`, big = far / (Math.hypot(W, H) / Math.SQRT2) * 100;
   document.startViewTransition(flip).ready.then(() => root.animate({ clipPath: [`circle(0% ${at})`, `circle(${big}% ${at})`] }, { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }), () => {});
-});
+}
+lamp.addEventListener('click', switchTheme);
 night.addEventListener('change', showTheme);
 addEventListener('storage', e => { if (e.key === 'theme') setTheme(e.newValue); });
 showTheme();
 
+/* ---------- Interactive explorations ----------
+   A panel shows its tool at work. It holds the page of the tool in a frame named "peek", for which that page draws its figure
+   alone. A press opens the same frame over the whole window, so the run on the screen goes on. The address gets the id of
+   the tool, and the browser's way back closes it too. On a small screen, or to save data, the frame is fetched when the
+   tool is opened; until then the panel holds a picture. Where frames of this site cannot be used, a panel stays a link. */
+{
+  const quad = document.querySelector('.quad') || document.createElement('div'), usable = /^https?:$/.test(location.protocol) && !('links' in quad.dataset);
+  const shows = usable ? [...quad.querySelectorAll('.show')].map(el => ({ el, id: el.id, room: el.querySelector('.room'), link: el.querySelector('h3 a'), name: el.querySelector('h3').textContent, frame: null })) : [];
+  const tool = s => { try { return s.frame.contentWindow.explore; } catch { return null; } };
+  let now = null; // the tool that is open
+
+  function fetchTool(s, name) {
+    const f = s.frame = document.createElement('iframe');
+    Object.assign(f, { name, title: s.name, src: s.link.getAttribute('href') });
+    f.addEventListener('load', () => {
+      if (!tool(s)) { if (now === s) location.href = s.link.href; else { f.remove(); shows.splice(shows.indexOf(s), 1); } return; }
+      s.el.classList.add('live');
+      if (now !== s) return;
+      tool(s).open();
+      if (document.activeElement === document.body) top.querySelector('.out').focus({ preventScroll: true });
+    });
+    f.addEventListener('leave', leave);
+    s.room.append(f);
+  }
+
+  // the bar over an opened tool
+  const top = document.createElement('div');
+  top.className = 'leave';
+  top.innerHTML = '<button class="out" type="button"><img src="home/portrait.webp" width="36" height="36" alt=""><b>Back<span> to the website</span></b></button><strong></strong><ul aria-label="Other tools"></ul>';
+  const lamp2 = lamp.cloneNode(true), wait = document.createElement('p');
+  lamp2.id = ''; lamp2.addEventListener('click', switchTheme); top.append(lamp2);
+  wait.className = 'wait'; wait.textContent = 'Loading'; wait.setAttribute('role', 'status');
+
+  // everything outside the opened tool is out of reach while it is open
+  function place(s, large) {
+    s.el.classList.toggle('large', large);
+    root.classList.toggle('playing', large);
+    for (let n = s.room; n !== document.body; n = n.parentNode) for (const other of n.parentNode.children) if (other !== n) other.inert = large;
+    if (large) { s.room.prepend(top, wait); for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', s.name]]) s.room.setAttribute(k, v); }
+    else { top.remove(); wait.remove(); ['role', 'aria-modal', 'aria-label'].forEach(k => s.room.removeAttribute(k)); }
+    s.room.inert = !large;
+    if (s.el.classList.contains('live')) tool(s)[large ? 'open' : 'peek']();
+  }
+  // An opened tool starts with its figure lying on the figure of the panel, and the rest unfolds around it. Closing runs back.
+  let settle = () => {}; // ends a movement that is still under way
+  function travel(s, back, end) {
+    settle();
+    if (still) return end();
+    const p = s.el.getBoundingClientRect(), y0 = s.el.querySelector('.words').getBoundingClientRect().bottom, W = innerWidth, H = innerHeight, live = s.el.classList.contains('live');
+    const v = live ? tool(s).figure() : { left: 0, top: 0, width: W }, x = v.left, y = live ? v.top + top.offsetHeight : 0, k = p.width / v.width, h = (p.bottom - y0) / k;
+    const steps = [{ transform: `translate(${p.left - k * x}px,${y0 - k * y}px) scale(${k})`, clipPath: `inset(${y}px ${W - x - v.width}px ${Math.max(0, H - y - h)}px ${x}px)` }, { transform: 'translate(0,0) scale(1)', clipPath: 'inset(0 0 0 0)' }];
+    const run = s.room.animate(back ? steps.reverse() : steps, { duration: back ? 340 : 460, easing: back ? 'cubic-bezier(.4,0,.2,1)' : 'cubic-bezier(.2,.7,.1,1)', fill: 'both' });
+    settle = () => { settle = () => {}; end(); run.cancel(); };
+    run.onfinish = () => settle();
+  }
+  // the panel of a tool that was reached through the bar can be out of sight
+  const inView = s => { const r = s.el.getBoundingClientRect(); if (r.top + r.height / 2 < 63 || r.top + r.height / 2 > innerHeight) s.el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+  function open(s) {
+    const before = now; now = s;
+    if (!s.frame) fetchTool(s, '');
+    settle();
+    if (before) place(before, false);
+    place(s, true);
+    top.querySelector('strong').textContent = innerWidth <= 640 && s.link.dataset.short || s.name;
+    top.querySelector('ul').innerHTML = shows.filter(o => o !== s).map(o => `<li><button type="button" data-to="${o.id}">${o.link.dataset.short || o.name}</button></li>`).join('');
+    top.querySelector('.out').focus({ preventScroll: true });
+    if (!before) travel(s, false, () => {});
+  }
+  function close() {
+    const s = now; now = null;
+    inView(s);
+    travel(s, true, () => { place(s, false); inView(s); s.link.focus({ preventScroll: true }); });
+  }
+  const leave = () => { if (history.state?.tool) history.back(); else { history.replaceState(null, '', '#explorations'); close(); } };
+  const follow = () => { const s = shows.find(s => '#' + s.id === location.hash); if (s && s !== now) open(s); else if (!s && now) close(); };
+
+  for (const s of shows) {
+    s.room.inert = true;
+    s.link.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); history.pushState({ tool: s.id }, '', '#' + s.id); open(s); });
+  }
+  top.addEventListener('click', e => { const to = e.target.closest('[data-to]'); if (e.target.closest('.out')) leave(); else if (to) { history.replaceState(history.state && { tool: to.dataset.to }, '', '#' + to.dataset.to); follow(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && now) leave(); });
+  addEventListener('popstate', follow);
+
+  // on a large screen the frames are fetched one after the other once the section comes near
+  if (shows.length && matchMedia('(min-width:821px) and (hover:hover)').matches && !navigator.connection?.saveData) {
+    const next = () => { const s = shows.find(s => !s.frame); if (!s) return; fetchTool(s, 'peek'); s.frame.addEventListener('load', () => soon(next), { once: true }); };
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); next(); } }, { rootMargin: '1200px 0px' });
+    near.observe(quad);
+  }
+  if (shows.length) follow();
+}
+
 /* ---------- start ----------
    The opening is drawn at once. The other figures follow one at a time whenever the browser is free, so the page answers
    from the first moment. A press, a key, a link into the page or a changed window draws whatever is left first. */
-const jobs = [lenses, () => { hosts.W = growHosts(); traceHosts(); paintHosts(); }, () => { growShare(); paintShare(); }, paintTree, () => { growPlot(); paintPlot(); }, () => { growStudy(); paintStudy(); }, paintLineage, () => { growRings(); paintRings(); }, minis, () => { paintFlow(); say(); }, paintFoot, watch];
+const jobs = [lenses, () => { hosts.W = growHosts(); traceHosts(); paintHosts(); }, () => { growShare(); paintShare(); }, paintTree, () => { growPlot(); paintPlot(); }, () => { growStudy(); paintStudy(); }, paintLineage, () => { growRings(); paintRings(); }, () => { paintFlow(); say(); }, paintFoot, watch];
 const rest = () => { while (jobs.length) jobs.shift()(); };
 const soon = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 30), one = () => { if (jobs.length) { jobs.shift()(); soon(one); } };
 function paint() { rest(); paintHero(); lenses(); paintHosts(); paintShare(); paintTree(); paintPlot(); paintStudy(); paintLineage(); paintRings(); paintFlow(); paintFoot(); watch(); }
