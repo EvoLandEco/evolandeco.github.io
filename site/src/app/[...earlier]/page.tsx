@@ -1,4 +1,4 @@
-/** Addresses that the website used before, each with the place that has its content now. */
+/** Addresses that lead to a section of Home or to a tool: those that the website used before, and the one in the CV. */
 const moved: Record<string, string> = {
   "about": "/",
   "research": "/#research",
@@ -8,6 +8,7 @@ const moved: Record<string, string> = {
   "research/one-health": "/#mosaic",
   "publications": "/#publications",
   "software": "/#tools",
+  "explorations": "/#explorations",
   "blog/explore/evolab": "/explorations/evolab.html",
   "blog/explore/hybrid-networks": "/explorations/hybrid-networks.html",
   "blog/explore/spatial-hex-lab": "/explorations/spatial-hex-lab.html",

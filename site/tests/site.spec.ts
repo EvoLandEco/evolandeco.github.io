@@ -34,7 +34,7 @@ test("Home leads to ATLAS", async ({ page }) => {
 test("Earlier addresses lead to the place that has their content", async ({ page }) => {
   for (const [from, to] of [
     ["/about/", "/"], ["/research/", "/#research"], ["/research/evolutionary-inference/", "/#evonn"], ["/research/netforge/", "/#netforge"],
-    ["/research/herdlink/", "/#herdlink"], ["/research/one-health/", "/#mosaic"], ["/publications/", "/#publications"], ["/software/", "/#tools"],
+    ["/research/herdlink/", "/#herdlink"], ["/research/one-health/", "/#mosaic"], ["/publications/", "/#publications"], ["/software/", "/#tools"], ["/explorations/", "/#explorations"],
     ["/blog/explore/evolab/", "/explorations/evolab.html"], ["/blog/explore/hybrid-networks/", "/explorations/hybrid-networks.html"],
     ["/blog/explore/spatial-hex-lab/", "/explorations/spatial-hex-lab.html"], ["/blog/explore/hexagon-grid/", "/explorations/hexagon-grid.html"],
   ]) {
