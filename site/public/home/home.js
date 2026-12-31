@@ -169,9 +169,9 @@ function world(S, G, col, path, labels = '') {
 const hero = { seed: 792, k: 8, S: null };
 function paintHero() {
   const el = $('outbreak'), w = el.clientWidth, phone = w < 700, S = hero.S; if (!w) return;
-  // on a large screen the figure fills the first view: with all of its controls, or else with all but the small print
-  const above = el.getBoundingClientRect().top + scrollY, ctl = el.nextElementSibling, small = ctl.querySelector('.note'), left = innerHeight - above - ctl.offsetHeight, short = left + ctl.offsetHeight - (small.offsetTop - ctl.offsetTop);
-  const h = phone ? 344 : Math.round(Math.max(300, Math.min(500, left < 340 ? short : left))), room = w * P.pickup / 196, cols = room < 40 && phone ? 3 : 4, dot = Math.min(9, (room - 3) / cols), rows = Math.ceil(20 / cols), pad = Math.max(w * .05, 16);
+  // on a large screen the figure and its controls fill the first view
+  const left = innerHeight - el.getBoundingClientRect().top - scrollY - el.nextElementSibling.offsetHeight;
+  const h = phone ? 344 : Math.round(Math.max(300, Math.min(500, left))), room = w * P.pickup / 196, cols = room < 40 && phone ? 3 : 4, dot = Math.min(9, (room - 3) / cols), rows = Math.ceil(20 / cols), pad = Math.max(w * .05, 16);
   const narrow = w < 1000, o = { top: phone ? 40 : 42, gap: phone ? 7 : 9, tier: narrow ? 33 : 30, foot: rows * dot + 32, slant: phone ? 6 : 4.5, thin: .8 };
   const G = hero.G = geometry(S, w, h, o), path = hero.path = phone ? 3 : 4;
   hero.dot = { dot, cols };
@@ -290,8 +290,8 @@ function traceHosts() {
   hits.forEach(n => { for (let a = n; a && !seen.has(a); a = a.from) seen.add(a); });
   const jumps = W.jumps.filter(n => seen.has(n)).length, n = W.ill.length, who = list(HOSTS.filter((_, l) => hosts.test[l]));
   W.seen = seen;
-  $('hostread').textContent = !who ? `With no testing, all ${n} infections go undetected.` : !hits.length ? `Testing ${who} finds none of the ${n} infections.`
-    : `Testing ${who} detects ${hits.length === 1 ? 'one infection' : hits.length + ' infections'}. Tracing ${hits.length === 1 ? 'it' : 'them'} back accounts for ${seen.size} of ${n} infections and ${jumps === W.jumps.length ? 'all' : jumps ? jumps + ' of the' : 'none of the'} ${W.jumps.length} jumps between hosts.`;
+  $('hostread').innerHTML = !who ? `With no testing, all ${n} infections go <u class="not">undetected</u>.` : !hits.length ? `Testing ${who} finds none of the ${n} infections.`
+    : `Testing ${who} detects ${hits.length === 1 ? 'one infection' : hits.length + ' infections'}. Tracing ${hits.length === 1 ? 'it' : 'them'} back accounts for <u class="can">${seen.size} of ${n} infections</u> and ${jumps === W.jumps.length ? 'all' : jumps ? jumps + ' of the' : 'none of the'} ${W.jumps.length} jumps between hosts.`;
 }
 function paintHosts() {
   const el = $('hosts'), w = el.clientWidth, W = hosts.W; if (!w) return;
@@ -588,7 +588,7 @@ const STREAMS = [ // name, short name, weeks behind infection, strength
   ['school absence', 'schools', 1.5, 4.5], ['mobility', 'mobility', 2, 2.5], ['GP visits', 'GP visits', 2.5, 7.5], ['lab tests', 'lab tests', 3.5, 9],
   ['genomics', 'genomics', 4.5, 6], ['hospital care', 'hospitals', 5, 10], ['weather', 'weather', 0, 0]];
 const HOSPITAL = 9, SETS = { all: STREAMS.map((_, i) => i), bio: [7, 8, 9], hospital: [HOSPITAL] };
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], weeks = n => `${WORDS[n] || n} week${n > 1 ? 's' : ''}`;
 const rings = { seed: 42, weeks: 16, on: new Set(SETS.all), upTo: 99, at: null, z: [], sum: [] }, SHAPE = [2, .9];
 function growRings() {
   const R = rng(rings.seed * 7331 + 11), normal = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R());
@@ -604,8 +604,8 @@ function readRings() {
   const n = rings.on.size, a = alarm(rings.on), h = alarm(SETS.hospital), alone = n === 1 && rings.on.has(HOSPITAL), who = n === STREAMS.length ? 'all eleven streams joined' : n === 1 ? STREAMS[[...rings.on][0]][0] + ' alone' : WORDS[n] + ' streams joined';
   $('ringread').textContent = !n ? 'With no data streams selected, no alert is triggered.' : a === null ? `With ${who}, no alert is triggered within ${rings.weeks} weeks.`
     : alone ? `Hospital care alone triggers an alert in week ${a}. Add more streams to see how much earlier detection occurs.`
-    : `In this simulated outbreak, an alert is triggered in week ${a} with ${who}` + (h === null ? '; hospital care alone triggers no alert.' : h > a ? `, compared with week ${h} using hospital care alone (${WORDS[h - a]} week${h - a > 1 ? 's' : ''} earlier).`
-      : h === a ? `, matching hospital care alone in week ${h} (no time gained).` : `, slower than hospital care alone in week ${h}.`);
+    : `In this simulated outbreak, an alert is triggered in week ${a} with ${who}` + (h === null ? '; hospital care alone triggers no alert.' : h === a ? ', as early as with hospital care alone.'
+      : `, ${h > a ? weeks(h - a) + ' earlier' : weeks(a - h) + ' later'} than with hospital care alone.`);
   document.querySelectorAll('[data-set]').forEach(b => { const s = SETS[b.dataset.set]; b.setAttribute('aria-pressed', String(s.length === n && s.every(i => rings.on.has(i)))); });
   return { a, h };
 }
@@ -676,7 +676,7 @@ function paintFlow(sel = chosen) {
 function say() {
   if (!projects.length) return;
   const n = chosen.p && methods.filter(m => m.p.includes(chosen.p)).length;
-  $('trace').innerHTML = chosen.p ? `${link(chosen.p)} ${chosen.p === 'packages' ? 'use' : 'uses'} ${n} of these ${methods.length} methods. Select another project or method to compare.` : `${methods[chosen.m].name}: used in ${list(methods[chosen.m].p.map(link))}.`;
+  $('trace').innerHTML = chosen.p ? `${link(chosen.p)} ${chosen.p === 'packages' ? 'use' : 'uses'} ${n} of these ${methods.length} methods.` : `${methods[chosen.m].name}: used in ${list(methods[chosen.m].p.map(link))}.`;
 }
 $('flowbox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chosen = pick(b); paintFlow(); say(); });
 if (matchMedia('(hover:hover)').matches) {

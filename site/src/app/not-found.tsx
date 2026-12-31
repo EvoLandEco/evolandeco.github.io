@@ -11,7 +11,6 @@ export default function NotFound() {
       </svg>
       <div className={styles.words}>
         <h1>Page not found</h1>
-        <p>This address is not part of the website.</p>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Home is a static document in public/ */}
         <a className={styles.home} href="/">Go to the homepage</a>
       </div>

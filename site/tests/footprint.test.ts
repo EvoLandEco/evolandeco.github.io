@@ -33,9 +33,7 @@ test("The rows of the Footprint map agree with the photographs", () => {
 
 test("Home states the numbers of Footprint", () => {
   const section = home.slice(home.indexOf('id="footprint"'), home.indexOf("</section>", home.indexOf('id="footprint"')));
-  const years = photography.albums.flatMap(album => album.photos.map(photo => photo.takenOn!.slice(0, 4))).sort();
   assert(section.includes(`I have been to ${photography.countries.length} countries so far, and ${photography.albums.length} of them have a photo album.`));
-  assert(section.includes(`${photography.summary.photoCount} photographs, taken from ${years[0]} to ${years.at(-1)}.`));
 });
 
 test("Every photograph belongs to its album and to one month, in order of date", () => {
@@ -50,7 +48,9 @@ test("Every photograph belongs to its album and to one month, in order of date",
   }
   const august = lib.sets.get("2023-08")!;
   assert.deepEqual([...august.order].map(place => PLACES[place][0]), ["Germany", "Czech Republic", "Austria", "Slovakia", "Hungary", "Slovakia", "Poland"]);
-  assert.match(views.side(august), /25 photographs from Germany, the Czech Republic, Austria, Slovakia, Hungary and Poland/);
+  const heads = [...views.rows(august, lib).matchAll(/<h2>(.*?)<\/h2>/g)].map(match => match[1]);
+  assert.deepEqual(heads.map(head => head.split(",")[0]), ["Germany", "Czech Republic", "Austria", "Slovakia", "Hungary", "Slovakia", "Poland"]);
+  assert(heads.every(head => head.endsWith(" August")));
 });
 
 test("Dates are as short as they can be", () => {

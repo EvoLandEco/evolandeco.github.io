@@ -53,7 +53,7 @@ test("Footprint opens over Home, down to a photograph and back up", async ({ pag
     await expect(page.locator("main")).toHaveAttribute("inert", "");
     await footprint.locator(".names").getByRole("link", { name: "Norway" }).click();
     await expect(page).toHaveURL("/#footprint/norway");
-    await expect(footprint.locator(".intro h1")).toHaveText("Norway");
+    await expect(footprint.locator(".intro h1")).toHaveText("Norway 10");
     await expect(footprint.locator(".tile")).toHaveCount(album.photos.length);
     await footprint.locator(".tile").first().focus();
     await page.keyboard.press("Enter");
@@ -73,7 +73,7 @@ test("Footprint opens over Home, down to a photograph and back up", async ({ pag
     await expect(page.locator("main")).not.toHaveAttribute("inert");
     await page.goForward();
     await page.goForward();
-    await expect(footprint.locator(".intro h1")).toHaveText("Norway");
+    await expect(footprint.locator(".intro h1")).toHaveText("Norway 10");
     await footprint.getByRole("button", { name: "Back to the website" }).click();
     await expect(footprint).toHaveCount(0);
     await expect(page).toHaveURL("/");
@@ -83,17 +83,16 @@ test("Footprint opens over Home, down to a photograph and back up", async ({ pag
 test("A country on the map of Home opens its album", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const map = page.locator("#footprint .orb"), line = page.locator("#footprint .read");
+  const map = page.locator("#footprint .orb"), name = map.locator(".flag");
   await map.scrollIntoViewIfNeeded();
-  await expect(line).toHaveText("Italy, 44 photographs from 2023 to 2026. Open the album");
+  await expect(name).toHaveText("Italy");
   await map.locator('.eye[tabindex="0"]').focus();
   await page.keyboard.press("ArrowUp");
-  await expect(line).not.toContainText("Italy");
+  await expect(name).not.toHaveText("Italy");
   await map.getByRole("link", { name: /^Tanzania/ }).hover();
-  await expect(line).toHaveText("Tanzania, 16 photographs from 2026. Open the album");
-  await expect(map.locator(".flag")).toHaveText("Tanzania");
+  await expect(name).toHaveText("Tanzania");
   await map.getByRole("link", { name: /^Tanzania/ }).click();
-  await expect(dialog(page).locator(".intro h1")).toHaveText("Tanzania");
+  await expect(dialog(page).locator(".intro h1")).toHaveText("Tanzania 16");
   await dialog(page).getByRole("link", { name: "All countries" }).click();
   await expect(dialog(page).locator(".intro h1")).toHaveText("383 photographs from 35 countries");
 });
@@ -109,7 +108,7 @@ test("A finger first chooses a country and then opens it", async ({ browser, bas
   await expect(map.locator(".flag")).toHaveText("Russia");
   await expect(page).toHaveURL("/");
   await russia.tap();
-  await expect(dialog(page).locator(".intro h1")).toHaveText("Russia");
+  await expect(dialog(page).locator(".intro h1")).toHaveText("Russia 16");
   await dialog(page).locator(".tile").first().tap();
   await expect(dialog(page).locator(".viewer")).toBeVisible();
   await context.close();
@@ -120,12 +119,13 @@ test("A month joins its countries on the map and has its photographs together", 
   await page.goto("/photography/");
   const month = page.getByRole("link", { name: /^February 2024/ });
   await month.hover();
-  await expect(page.locator(".tale")).toHaveText("February 2024: Morocco, Portugal, France and Monaco");
+  await expect(page.locator(".time p")).toHaveText("18 photographs in February 2024");
+  await expect(page.locator(".names .on a")).toHaveText(["France", "Monaco", "Morocco", "Portugal"]);
   await expect(page.locator(".eye.on")).toHaveCount(4);
   await expect(page.locator(".way circle")).toHaveCount(4);
   await month.click();
   await expect(page).toHaveURL("/photography/2024-02/");
-  await expect(page.locator(".photos h2")).toHaveText([/^Morocco, 9–10/, /^Portugal, 11–13/, /^France, 15–17/, /^Monaco, 17/, /^France, 18/]);
+  await expect(page.locator(".photos h2")).toHaveText(["Morocco, 9–10 February", "Portugal, 11–13 February", "France, 15–17 February", "Monaco, 17 February", "France, 18 February"]);
   await page.locator(".tile").nth(5).click();
   await expect(page).toHaveURL(/\/photography\/morocco\/photo-[0-9a-f]{16}\/$/);
   await page.keyboard.press("ArrowRight");
@@ -152,7 +152,7 @@ test("Links open an album or a photograph directly", async ({ page }) => {
   await expect(page).toHaveURL(`${album.href}/`);
   await expect(page.locator(".tile").nth(2)).toBeFocused();
   await page.reload();
-  await expect(page.locator(".intro h1")).toHaveText("Norway");
+  await expect(page.locator(".intro h1")).toHaveText("Norway 10");
 });
 
 test("Footprint opens without JavaScript", async ({ browser, baseURL }) => {

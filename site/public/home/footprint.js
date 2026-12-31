@@ -35,7 +35,7 @@ const PLACES = [
   ['Vatican City', 'vatican-city', 41.9, 12.45, 4, 2026, 2026, 'e04843928ce8959d']];
 const PHOTOS = 'https://qtj-photos.evolandeco-github-io.workers.dev/', ROOT = '/photography/';
 const thumb = id => `${PHOTOS}thumbnails/photo-${id}.webp`, large = id => `${PHOTOS}web/photo-${id}.webp`;
-const TOTAL = PLACES.reduce((n, p) => n + (p[4] || 0), 0), ALBUMS = PLACES.filter(p => p[4]);
+const PER_MONTH = 'Photographs per month', TOTAL = PLACES.reduce((n, p) => n + (p[4] || 0), 0), ALBUMS = PLACES.filter(p => p[4]);
 
 /* ---------- Words ---------- */
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
@@ -216,19 +216,18 @@ const views = {
   world(lib) {
     const from = +lib.months[0].key.slice(0, 4), to = +lib.months[lib.months.length - 1].key.slice(0, 4), wide = (to - from + 1) * 12, most = Math.max(...lib.months.map(s => s.photos.length));
     return `<h1 tabindex="-1">${TOTAL} photographs from ${ALBUMS.length} countries</h1>`
-      + '<p class="note">The world as seen from Wageningen, on a logarithmic scale. Circles grow with the number of photographs and make room for each other. Open ones have no album yet.</p>'
       + `<ul class="names">${PLACES.map((p, i) => p[4] ? `<li><a href="${album(i)}" data-i="${i}">${p[0]}</a> <span>${p[4]}</span></li>` : '').join('')}</ul>`
-      + `<div class="time"><p id="permonth">Photographs per month</p><div class="months" role="group" aria-labelledby="permonth">${lib.months.map((s, n) => { const [y, m] = s.key.split('-').map(Number); return `<a href="${ROOT + s.key}/" data-key="${s.key}" aria-label="${s.name}, ${count(s.photos.length).toLowerCase()} from ${seen(s)}" style="left:${(((y - from) * 12 + m - 1) / wide * 100).toFixed(2)}%;width:${(100 / wide).toFixed(3)}%;--n:${(s.photos.length / most).toFixed(3)}"${n ? ' tabindex="-1"' : ''}></a>`; }).join('')}</div>`
-      + `<div class="years" aria-hidden="true">${Array.from({ length: to - from + 1 }, (_, n) => `<span>${from + n}</span>`).join('')}</div><p class="tale" aria-hidden="true">From ${lib.months[0].name} to ${lib.months[lib.months.length - 1].name}</p></div>`;
+      + `<div class="time"><p aria-hidden="true">${PER_MONTH}</p><div class="months" role="group" aria-label="${PER_MONTH}">${lib.months.map((s, n) => { const [y, m] = s.key.split('-').map(Number); return `<a href="${ROOT + s.key}/" data-key="${s.key}" aria-label="${s.name}, ${count(s.photos.length).toLowerCase()} from ${seen(s)}" style="left:${(((y - from) * 12 + m - 1) / wide * 100).toFixed(2)}%;width:${(100 / wide).toFixed(3)}%;--n:${(s.photos.length / most).toFixed(3)}"${n ? ' tabindex="-1"' : ''}></a>`; }).join('')}</div>`
+      + `<div class="years" aria-hidden="true">${Array.from({ length: to - from + 1 }, (_, n) => `<span>${from + n}</span>`).join('')}</div></div>`;
   },
   // beside an album or a month
-  side: s => `<a class="pill up" href="${ROOT}" data-up>All countries</a><h1 tabindex="-1">${s.name}</h1><p class="q">${count(s.photos.length)} from ${s.month ? seen(s) : `<span class="nb">${when(s.photos.map(q => q.date))}</span>`}</p>`,
-  // the photographs in rows, an album by month and a month by country
+  side: s => `<a class="pill up" href="${ROOT}" data-up>All countries</a><h1 tabindex="-1">${s.name}${s.month ? '' : ` <span>${s.photos.length}</span>`}</h1>`,
+  // the photographs in rows, an album by month and a month by country, with the days above them
   rows(s, lib) {
     const parts = [];
     for (const q of s.photos) { const by = s.month ? q.i : q.date.slice(0, 7), g = parts[parts.length - 1]; if (g && g.by === by) g.photos.push(q); else parts.push({ by, photos: [q] }); }
     const all = s.month ? lib.months : ALBUMS.map(p => lib.sets.get(p[1])), next = all[all.indexOf(s) + 1] || (s.month ? null : all[0]), few = s.photos.length < 3 ? ' few' : '';
-    return parts.map(g => `<section>${parts.length > 1 ? `<h2>${s.month ? `${PLACES[g.by][0]}, ` : ''}${when(g.photos.map(q => q.date))}</h2>` : ''}<div class="row${few}">${g.photos.map(q => `<a class="tile" href="${sheet(q)}" style="--a:${(q.w / q.h).toFixed(4)}"><img src="${thumb(q.id)}" width="${q.w}" height="${q.h}" alt="${safe(q.title)}, ${PLACES[q.i][0]}" loading="lazy" decoding="async"></a>`).join('')}</div></section>`).join('')
+    return parts.map(g => `<section><h2>${s.month ? `${PLACES[g.by][0]}, ` : ''}${when(g.photos.map(q => q.date)).replace(s.month ? / \d+$/ : '', '')}</h2><div class="row${few}">${g.photos.map(q => `<a class="tile" href="${sheet(q)}" style="--a:${(q.w / q.h).toFixed(4)}"><img src="${thumb(q.id)}" width="${q.w}" height="${q.h}" alt="${safe(q.title)}, ${PLACES[q.i][0]}" loading="lazy" decoding="async"></a>`).join('')}</div></section>`).join('')
       + (next ? `<a class="next" href="${ROOT + next.key}/"><img src="${thumb(PLACES[next.order[0]][7])}" width="96" height="96" alt="" loading="lazy" decoding="async"><span>${s.month ? 'Next month' : 'Next album'} <b>${next.name}</b></span></a>` : '');
   },
   // one photograph, with the way to the ones before and after it
@@ -335,12 +334,15 @@ function stage(root, { url }) {
     if (from) { if (from.dataset.key) hold(from.dataset.key); from.focus({ preventScroll: true }); } else if (now.id) viewer.querySelector('h2,h1').focus({ preventScroll: true }); else if (!(old && old.id)) side.querySelector('h1').focus({ preventScroll: true });
   }
 
-  // a month under the pointer or the keyboard: its countries on the map, joined in the order of the photographs
+  // a month under the pointer or the keyboard: its number of photographs above the bars, its countries among the names and
+  // on the map, joined there in the order of the photographs
   const bars = () => [...side.querySelectorAll('.months a')];
   function hold(key) {
-    const s = key && lib && lib.sets.get(key), tale = side.querySelector('.tale'); if (!tale) return;
+    const s = key && lib && lib.sets.get(key), names = side.querySelector('.names'); if (!names) return;
     bars().forEach(b => { b.classList.toggle('at', b.dataset.key === key); if (key) b.tabIndex = b.dataset.key === key ? 0 : -1; });
-    tale.dataset.rest ||= tale.textContent; tale.textContent = s ? `${s.name}: ${seen(s)}` : tale.dataset.rest; map.mark(s ? s.order : []);
+    side.querySelector('.time p').textContent = s ? `${count(s.photos.length)} in ${s.name}` : PER_MONTH;
+    names.classList.toggle('some', !!s); names.querySelectorAll('a').forEach(a => a.parentNode.classList.toggle('on', !!s && s.order.includes(+a.dataset.i)));
+    map.mark(s ? s.order : []);
   }
   const barAt = e => { const m = e.target.closest('.months'); return m && bars().map(b => [Math.abs(box(b).x + box(b).w / 2 - e.clientX), b]).sort((p, q) => p[0] - q[0])[0][1]; };
   side.addEventListener('pointermove', e => { const b = barAt(e); if (b && !b.classList.contains('at')) hold(b.dataset.key); });
@@ -382,13 +384,12 @@ const known = (lib, v) => !v.key || (lib.sets.has(v.key) && (!v.id || lib.sets.g
 let loading; const load = () => loading ||= fetch(ROOT + 'albums.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(library).catch(e => { loading = null; throw e; });
 
 /* ---------- The section on the home page ----------
-   The map with its windows closed to dots, but for the chosen country. "Open", a window or the line of text opens Footprint
-   over the page as a dialog. The address becomes /#footprint/ with the view, and such a link opens it directly. */
+   The map with its windows closed to dots, but for the chosen country. "Open" or a window opens Footprint over the page as a
+   dialog. The address becomes /#footprint/ with the view, and such a link opens it directly. */
 function section(el, { lamp }) {
-  const orb = el.querySelector('.orb'), line = el.querySelector('.read'), usable = /^https?:$/.test(location.protocol) && !('links' in el.dataset), page = document.documentElement;
+  const orb = el.querySelector('.orb'), usable = /^https?:$/.test(location.protocol) && !('links' in el.dataset), page = document.documentElement;
   orb.innerHTML = drawMap(false);
-  const map = liveMap(orb, { isOpen: false, go: usable ? i => open({ key: PLACES[i][1], id: '' }, true) : null,
-    choose: i => { if (i >= 0) line.innerHTML = `${about(PLACES[i])}.` + (PLACES[i][4] ? ` <a class="nb" href="${album(i)}">Open the album</a>` : ''); } });
+  const map = liveMap(orb, { isOpen: false, go: usable ? i => open({ key: PLACES[i][1], id: '' }, true) : null });
   const paint = () => { map.paint(); if (map.at < 0) map.choose(map.first); };
   if (!usable) return { paint };
 

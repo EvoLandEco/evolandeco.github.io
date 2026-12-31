@@ -91,7 +91,6 @@
     <div class="knob"><p class="lab"><label for="howmany">Animals tested per delivery</label><output id="ntests" for="howmany">8</output></p><input id="howmany" type="range" min="0" max="20" value="8"></div>
     <p class="read" id="readout" aria-live="polite">A simulated outbreak in the pig trade, tested at slaughter and traced back.</p>
     <div class="act"><button class="pill" id="again" type="button">New outbreak</button></div>
-    <p class="note">Line thickness reflects the number of animals moved between farms.</p>
     <noscript><p class="note">The figures on this page need browser scripts to load; the PDF CV displays static figures without scripts.</p></noscript>
   </div>
 </header>
@@ -162,7 +161,6 @@
       <button type="button" data-host="0" aria-pressed="false">Wild boar</button><button type="button" data-host="1" aria-pressed="true">Pigs</button><button type="button" data-host="2" aria-pressed="false">People</button></fieldset>
     <p class="read" id="hostread" aria-live="polite">An outbreak in three hosts.</p>
     <div class="act"><button class="pill" id="hostagain" type="button">New outbreak</button></div>
-    <p class="note">Rings mark tested individuals. <u class="can">Traced</u> infections connect back to a positive test, whereas <u class="not">missed</u> ones do not. Drag to rotate the layers.</p>
   </div>
 </div></section>
 
@@ -176,7 +174,7 @@
         <p>Utility: same farms at risk <output id="useful">0%</output></p><i id="usefulbar"></i>
         <p>Privacy lost: real partnerships kept <output id="leak">0</output></p><i id="leakbar" class="dark"></i>
       </div>
-      <p class="note">Each partnership in the synthetic network is either taken from the original records or sampled using rules learnt from them. Larger dots represent higher-risk farms.</p>
+      <p class="note">Larger dots represent higher-risk farms.</p>
     </div>
     <div class="figure"><svg id="copy" class="pic" role="img" aria-label="Two small trade networks, the records above and a synthetic copy below"></svg></div>
   </div>
@@ -259,7 +257,6 @@
     <p class="read" id="studyread" aria-live="polite">Forty-two possible outbreaks, and one that happened.</p>
     <div class="act"><button class="pill" id="look" type="button">Observe most informative week</button><button class="pill ghost" id="restart" type="button">Reset</button></div>
   </div>
-  <p class="note">The lines are 42 possible trajectories of an outbreak under three explanations. Select any week to observe it; the bar underneath shows how many trajectories an observation in that week would rule out on average.</p>
 </div></section>
 
 <!-- ==================== Publications ==================== -->
@@ -298,9 +295,8 @@
 <!-- ==================== Interactive explorations ====================
      Each panel is a link to the page of its tool. home.js turns the panel into the tool itself, which opens over the whole window. -->
 <section id="explorations" data-in="explorations">
-<div class="band ruled"><div class="in split">
+<div class="band ruled"><div class="in">
   <h2>Interactive explorations</h2>
-  <p class="lead">Four simulations that run in this page. Open one, drag a number in its text, and every figure follows.</p>
 </div></div>
 <div class="quad">
   <article class="show" id="evolab">
@@ -337,7 +333,7 @@
 <!-- ==================== Career ==================== -->
 <section class="band soft" id="career" data-in="career"><div class="in">
   <h2>Career as a dated lineage</h2>
-  <p class="key">Projects branch from the institution or earlier project they developed from, shown as <u class="can">ongoing</u>, <u class="pinku">completed</u> or dashed when under review. Dotted lines trace methods carried between projects. Filled markers denote published articles and open markers denote preprints, with the time axis expanded from 2024 onwards.</p>
+  <p class="key">Projects are <u class="can">ongoing</u>, <u class="pinku">completed</u> or, where dashed, under review. Dotted lines trace methods carried between projects. Filled markers are published articles, open markers preprints.</p>
   <svg id="lineage" role="group" aria-label="Projects by start date. Alternanthera 2016 to 2019. EvoNN and EVE 2019 to 2025. NetForge from 2025, HerdLink from March 2025, NextdAI 2026 under review, SSS-mod from May 2026, ATLAS and MOSAIC from June 2026, HerdSpread and StockFlow from October 2026."></svg>
 
   <h3 class="mid" id="positions">Positions and education</h3>
@@ -364,7 +360,7 @@
       <p class="read" id="ringread" aria-live="polite">In this simulated outbreak, all eleven streams joined trigger an alert earlier than hospital care alone.</p>
     </div>
     <div class="figure"><svg id="rings" role="group" aria-label="One simulated outbreak in eleven streams of data. Each stream is a button that joins it or leaves it out."></svg>
-      <div class="under"><fieldset class="pick"><legend>Data streams <span>Choose here or in the figure</span></legend><button type="button" data-set="all" aria-pressed="true">All streams</button><button type="button" data-set="bio" aria-pressed="false">Clinical</button><button type="button" data-set="hospital" aria-pressed="false">Hospital</button></fieldset>
+      <div class="under"><fieldset class="pick"><legend>Data streams</legend><button type="button" data-set="all" aria-pressed="true">All streams</button><button type="button" data-set="bio" aria-pressed="false">Clinical</button><button type="button" data-set="hospital" aria-pressed="false">Hospital</button></fieldset>
       <button class="pill" id="ringagain" type="button">New outbreak</button></div></div>
   </div>
   <div class="grid two projects">
@@ -406,7 +402,7 @@
 <!-- ==================== Methods ==================== -->
 <section class="band deep" id="methods" data-in="methods"><div class="in">
   <h2>Methods linked to the projects that used them</h2>
-  <p class="trace" id="trace" aria-live="polite">Select a project or method.</p>
+  <p class="trace" id="trace" aria-live="polite"></p>
   <!-- data-use lists the projects that used a method; the script draws the links from it -->
   <div class="flow sel" id="flowbox"><ul class="m" id="mlist">
     <li><h3>AI and machine learning</h3><ul>
@@ -458,9 +454,7 @@
   <div class="stack">
     <h2>Footprint</h2>
     <p class="q">I have been to 45 countries so far, and 35 of them have a photo album.</p>
-    <p class="read">383 photographs, taken from 2022 to 2026.</p>
     <a class="knock" href="/photography/" aria-haspopup="dialog">Open<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5"/><path d="M10 20H4v-6M4 20l6.5-6.5"/></svg></a>
-    <p class="note">The map shows the world as seen from Wageningen: directions are true, and distances are drawn on a logarithmic scale. Dots grow with the number of photographs, and open circles have no album yet.</p>
   </div>
   <div class="figure"><div class="orb" role="group" aria-label="Map of the countries visited, seen from Wageningen. Arrow keys move between countries and Enter opens an album."></div></div>
 </div></section>
