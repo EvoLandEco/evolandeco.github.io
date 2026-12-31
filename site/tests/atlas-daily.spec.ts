@@ -54,6 +54,33 @@ test('Daily publication errors and published empty selections stay distinct from
   }
 });
 
+test('Latest reports wait for the daily reports', async ({ page }) => {
+  const fixture = await routeBrowserFixture(page, bundle, JSON.parse(readFileSync('.cache/atlas-fixture/map.json', 'utf8')));
+  const manifest = JSON.parse(fixture.bodies[`/releases/${fixture.release.export_id}/browser/${fixture.release.browser.manifest.sha256}/manifest.json`].toString());
+  const data = dailyFixture(releaseSchema.parse(fixture.release), manifest.source.manifest.sha256);
+  let deliver = () => {};
+  const delivery = new Promise<void>(resolve => { deliver = resolve; });
+  await page.route(/\/daily\//, async route => {
+    await delivery;
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify(route.request().url().endsWith('current.json') ? dailyPointer(data) : data) });
+  });
+  await page.setViewportSize({ width: 1466, height: 832 });
+  await page.goto('/atlas/');
+  const columns = page.locator('.atlas-watch, .atlas-latest');
+  const rows = page.locator('.atlas-latest-list > li');
+  await expect(columns).toContainText(['Checking daily reports…', 'Checking daily reports…']);
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('.atlas-attention-empty')).toHaveCount(0);
+  const arrival = page.waitForFunction(() => {
+    const rows = [...document.querySelectorAll('.atlas-latest-list > li, .atlas-watch-cards > div')];
+    return rows.length > 0 && rows.map(row => getComputedStyle(row).opacity);
+  });
+  deliver();
+  expect(new Set(await (await arrival).jsonValue() as string[])).toEqual(new Set(['1']));
+  await expect(page.locator('.atlas-latest-list')).toContainText('Investigation in France');
+  await expect(columns.filter({ hasText: 'Checking daily reports…' })).toHaveCount(0);
+});
+
 test('Source filters list collected sources and retain weekly sources with no daily documents', async ({ page }) => {
   const fixture = await routeBrowserFixture(page, bundle, JSON.parse(readFileSync('.cache/atlas-fixture/map.json', 'utf8')));
   const manifest = JSON.parse(fixture.bodies[`/releases/${fixture.release.export_id}/browser/${fixture.release.browser.manifest.sha256}/manifest.json`].toString());

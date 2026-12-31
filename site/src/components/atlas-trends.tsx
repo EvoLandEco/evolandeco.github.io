@@ -32,6 +32,8 @@ export const AtlasTrends = memo(function AtlasTrends({ networkOverview, rows, re
   const latestCount = latestSize ? Math.max(1, Math.floor((latestSize.height - latestRowHeight) / latestRowHeight)) : fullscreen ? 1 : 7;
   const latestFadeHeight = 1.5 * (latestSize ? latestSize.height / (latestCount + 1) : latestRowHeight);
   const dailyEvents = useMemo(() => daily?.watch_items ?? [], [daily]);
+  // The newest entries of the weekly release are not the latest reports, so both columns wait for the daily reports.
+  const checking = !!dailyState?.loading;
   const { ref: trends, size: trendsSize } = useElementSize<HTMLDivElement>();
   const [watchOpen, setWatchOpen] = useState(false);
   const watchExpanded = watchOpen && (fullscreen || (trendsSize?.width ?? 0) > 620);
@@ -123,7 +125,7 @@ export const AtlasTrends = memo(function AtlasTrends({ networkOverview, rows, re
             <span id={attentionDescriptionId} className="sr-only">{`Switch to ${attentionDays === 7 ? "Monthly (30 days)" : "Weekly (7 days)"}. Current publication dates: ${attentionDates}. Daily reports without topic classifications are excluded.`}</span>
           </span>}
         </header>
-        {attention.composition ? attention.composition.denominator > 0 ? <DiseaseRing composition={attention.composition} dates={attentionDates} onReport={onReport} /> : <AttentionEmpty pending={attentionPending} from={attention.from} until={attention.until} /> : <>
+        {attention.composition ? attention.composition.denominator > 0 ? <DiseaseRing composition={attention.composition} dates={attentionDates} onReport={onReport} /> : !checking && <AttentionEmpty pending={attentionPending} from={attention.from} until={attention.until} /> : <>
         <svg viewBox="10 10 124 124" role="img" aria-label={`${data.measured} of ${rows.length} records have extracted figures`}>
           <circle cx="72" cy="72" r="58" className="atlas-coverage-track" />
           <circle cx="72" cy="72" r="58" pathLength="100" strokeDasharray={`${coverage} ${100 - coverage}`} transform="rotate(-90 72 72)" className="atlas-coverage-value" />
@@ -133,10 +135,10 @@ export const AtlasTrends = memo(function AtlasTrends({ networkOverview, rows, re
     </div>
     <div className="atlas-briefing-columns" style={{ "--latest-row-height": `${latestRowHeight}px`, "--briefing-fade-height": `${latestFadeHeight}px` } as CSSProperties}><section className="atlas-watch" aria-labelledby="atlas-watch-title">
       <header><Radar size={18} aria-hidden /><h2 id="atlas-watch-title">Outbreak watch</h2>{watchExpanded && <button ref={watchExit} className="atlas-watch-close" onClick={() => changeWatch(false)}><ArrowLeft size={15} aria-hidden />Back to Trends</button>}</header>
-      <div className="atlas-briefing-body" data-fade={!watchExpanded && dailyEvents.length > 0}><ReportCountryFlags value={true}><div ref={watchList} className="atlas-watch-list" tabIndex={watchExpanded ? 0 : undefined} role={watchExpanded ? "region" : undefined} aria-label={watchExpanded ? "Outbreak watch cards" : undefined}>{dailyState?.loading && <p className="atlas-daily-notice" role="status">Checking daily reports…</p>}{dailyState?.error && <p className="atlas-daily-notice" role="status">{dailyState.error}</p>}{dailyState?.data && dailyExcluded && <p className="atlas-daily-notice">Daily reports have no reviewed disease, topic or relationship classifications for these filters.</p>}<div className="atlas-watch-cards" id="atlas-watch-cards"><AnimatePresence initial={false} mode="popLayout">{dailyEvents.map((item, index) => <m.div layout="position" layoutDependency={dailyEvents} initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: .97 }} key={item.id} data-mobile-hidden={index >= watchCount}><DailyWatchCard item={item} onReports={onWatchReports} /></m.div>)}</AnimatePresence></div>
+      <div className="atlas-briefing-body" data-fade={!watchExpanded && dailyEvents.length > 0}><ReportCountryFlags value={true}><div ref={watchList} className="atlas-watch-list" tabIndex={watchExpanded ? 0 : undefined} role={watchExpanded ? "region" : undefined} aria-label={watchExpanded ? "Outbreak watch cards" : undefined}>{checking && <p className="atlas-daily-notice" role="status">Checking daily reports…</p>}{dailyState?.error && <p className="atlas-daily-notice" role="status">{dailyState.error}</p>}{dailyState?.data && dailyExcluded && <p className="atlas-daily-notice">Daily reports have no reviewed disease, topic or relationship classifications for these filters.</p>}{!checking && <div className="atlas-watch-cards" id="atlas-watch-cards"><AnimatePresence initial={false} mode="popLayout">{dailyEvents.map((item, index) => <m.div layout="position" layoutDependency={dailyEvents} initial={{ opacity: 0, y: 16, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12, scale: .97 }} key={item.id} data-mobile-hidden={index >= watchCount}><DailyWatchCard item={item} onReports={onWatchReports} /></m.div>)}</AnimatePresence></div>}
         {dailyEvents.length > watchCount && <button className="atlas-briefing-link atlas-watch-more" aria-controls="atlas-watch-cards" onClick={() => setWatchCount(count => count + 3)}>Load more<ChevronDown size={16} aria-hidden /></button>}
         {dailyState?.pending && <div className="atlas-watch-pending" role="status"><Timer size={22} aria-hidden /><strong>Daily watch edition pending</strong><span>{dailyState.pending.cycle ? <>For the <time dateTime={dailyState.pending.cycle}>{formatDate(dailyState.pending.cycle)}</time> weekly release.</> : "For this ATLAS release."}</span></div>}
-        {!dailyEvents.length && !dailyState?.loading && !dailyState?.error && !dailyState?.pending && !dailyExcluded && <p className="atlas-empty">No current watch selections match this reporting scope.</p>}<div ref={watchEnd} className="atlas-watch-end" aria-hidden /></div></ReportCountryFlags>
+        {!dailyEvents.length && !checking && !dailyState?.error && !dailyState?.pending && !dailyExcluded && <p className="atlas-empty">No current watch selections match this reporting scope.</p>}<div ref={watchEnd} className="atlas-watch-end" aria-hidden /></div></ReportCountryFlags>
         {dailyEvents.length > 0 && !watchExpanded && <ProgressiveBlur className="atlas-briefing-fade" height="var(--briefing-fade-height)" blurLevels={briefingBlurLevels}/>}
         {dailyEvents.length > 0 && !watchExpanded && <button ref={watchEntrance} className="atlas-briefing-link atlas-watch-all" aria-expanded={false} aria-controls="atlas-watch-cards" onClick={() => changeWatch(true)}>View all outbreaks<Expand size={15} aria-hidden /></button>}
         {watchExpanded && <button className="atlas-watch-next atlas-scroll-cue" data-more={watchHasMore} tabIndex={watchHasMore ? 0 : -1} aria-hidden={!watchHasMore} aria-label="More outbreaks below" title="More outbreaks below" aria-controls="atlas-watch-cards" onClick={() => watchList.current?.scrollBy({ top: watchList.current.clientHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}><ChevronsDown size={18} aria-hidden /></button>}
@@ -144,10 +146,11 @@ export const AtlasTrends = memo(function AtlasTrends({ networkOverview, rows, re
     </section>
     <section className="atlas-latest" aria-labelledby="atlas-latest-title">
       <header><Newspaper size={18} aria-hidden /><h2 id="atlas-latest-title">Latest reports</h2></header>
-      <div ref={latestBody} className="atlas-briefing-body atlas-latest-body" data-fade={latest.length > latestCount}>
+      <div ref={latestBody} className="atlas-briefing-body atlas-latest-body" data-fade={!checking && latest.length > latestCount}>
+        {checking ? <p className="atlas-daily-notice">Checking daily reports…</p> : <>
         <ol className="atlas-latest-list"><AnimatePresence initial={false} mode="popLayout">{latest.length ? latest.slice(0, latestCount + 1).map(latestEntry) : <li key="empty" className="atlas-empty">No dated reports match these filters.</li>}</AnimatePresence></ol>
         {latest.length > latestCount && <ProgressiveBlur className="atlas-briefing-fade" height="var(--briefing-fade-height)" blurLevels={briefingBlurLevels}/>}
-        <button className="atlas-briefing-link atlas-latest-all" onClick={onBrowseReports}>View all reports<ArrowRight size={15} aria-hidden /></button>
+        <button className="atlas-briefing-link atlas-latest-all" onClick={onBrowseReports}>View all reports<ArrowRight size={15} aria-hidden /></button></>}
       </div>
     </section>
     {!watchExpanded && dailyEvents.length > 0 && latest.length > latestCount && <ProgressiveBlur className="atlas-briefing-fade atlas-briefing-shared-fade" height="var(--briefing-fade-height)" blurLevels={briefingBlurLevels}/>}

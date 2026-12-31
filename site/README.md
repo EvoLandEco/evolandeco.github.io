@@ -60,6 +60,8 @@ Use `0.MINOR.PATCH` during experimental development:
 
 For each UI release, set the metadata, add a dated entry below describing its scope and supported export contracts, and run type, lint and relevant browser checks before publishing. Increment once per release, rather than for every edit.
 
+**0.8.6 · Experimental · 31 December 2026** — Outbreak watch and Latest reports wait for the daily reports and then appear together. Until then both say that the daily reports are being checked, instead of showing entries of the weekly release that newer ones replace a moment later. Supports site contract `1.9.0`, metrics `0.5.0`, Browser transport `0.4.0` and daily contract `0.2.3`.
+
 **0.8.5 · Experimental · 31 December 2026** — ATLAS is an independent page without the menu of the website. It opens in full screen in windows of at least 1280 by 600 pixels and as a page in smaller ones. The loading view has the same layout, so the globe stays in place when the reports arrive, and Escape leaves full screen from the start. Supports site contract `1.9.0`, metrics `0.5.0`, Browser transport `0.4.0` and daily contract `0.2.3`.
 
 **0.8.2 · Experimental · 25 October 2026** — Evidence group navigation uses an isolated animation layer, stable overview geometry and persistent footer controls. Ring and source morphs share a shorter transition; overflow cues follow browser layout. Supports site contract `1.9.0`, metrics `0.5.0`, Browser transport `0.4.0` and daily contract `0.2.3`.
