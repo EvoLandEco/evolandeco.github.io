@@ -604,7 +604,7 @@ function readRings() {
   const n = rings.on.size, a = alarm(rings.on), h = alarm(SETS.hospital), alone = n === 1 && rings.on.has(HOSPITAL), who = n === STREAMS.length ? 'all eleven streams joined' : n === 1 ? STREAMS[[...rings.on][0]][0] + ' alone' : WORDS[n] + ' streams joined';
   $('ringread').textContent = !n ? 'With no data streams selected, no alert is triggered.' : a === null ? `With ${who}, no alert is triggered within ${rings.weeks} weeks.`
     : alone ? `Hospital care alone triggers an alert in week ${a}. Add more streams to see how much earlier detection occurs.`
-    : `In this simulated outbreak, an alert is triggered in week ${a} with ${who}` + (h === null ? '; hospital care alone triggers no alert.' : h === a ? ', as early as with hospital care alone.'
+    : `In this simulated outbreak, an alert is triggered in week ${a} with ${who}` + (h === null ? '; hospital care alone triggers no alert.' : h === a ? ', the same week as hospital care alone.'
       : `, ${h > a ? weeks(h - a) + ' earlier' : weeks(a - h) + ' later'} than with hospital care alone.`);
   document.querySelectorAll('[data-set]').forEach(b => { const s = SETS[b.dataset.set]; b.setAttribute('aria-pressed', String(s.length === n && s.every(i => rings.on.has(i)))); });
   return { a, h };

@@ -862,14 +862,14 @@ main {
   <div class="para"><h2>Lineages.</h2> <p>A lineage buds an identical daughter at rate <input type="range" data-c="clonal" min="0" max="1" step=".01" aria-label="Rate of identical daughters">, a changed daughter at rate <input type="range" data-c="mutating" min="0" max="1" step=".01" aria-label="Rate of changed daughters">, and dies out at rate <input type="range" data-c="death" min="0" max="1" step=".01" aria-label="Rate of dying out">. The run lasts <input type="range" data-c="steps" min="1" max="60" step="1" aria-label="Number of events"> events.</p></div>
   <div class="para"><h2>Species.</h2> <p>A daughter founds a new species once <input type="range" data-c="threshold" min="0" max="6" step="1" aria-label="Changes needed for a new species"> changes have built up since the last founder. At 0, every daughter does.</p></div>
   <div class="para"><h2>Traits.</h2> <p>Every lineage has <input type="range" data-c="traits" min="1" max="10" step="1" aria-label="Number of traits"> traits. In a changed daughter each takes a random step of about <input type="range" data-c="size" min=".1" max="1.5" step=".05" aria-label="Size of a trait step">, and they <select data-c="model" aria-label="How traits change"><option value="walk">wander freely (Brownian)</option><option value="pull">are pulled back (OU)</option></select><span id="pull"> to the start with strength <input type="range" data-c="pull" min="0" max=".8" step=".05" aria-label="Strength of the pull"></span>.</p></div>
-  <div class="para"><h2>Trees.</h2> <p>They hold <select data-c="keep" aria-label="Species in the trees"><option value="all">all species</option><option value="living">living species only</option></select>, with branches drawn <select data-c="branches" aria-label="Length of the branches"><option value="time">to scale</option><option value="steps">split by split</option></select>.</p></div>
+  <div class="para"><h2>Trees.</h2> <p>Show <select data-c="keep" aria-label="Species in the trees"><option value="all">all species</option><option value="living">living species only</option></select>, with branches drawn <select data-c="branches" aria-label="Length of the branches"><option value="time">to scale</option><option value="steps">split by split</option></select>.</p></div>
   <p>This is run <input class="seed" type="number" data-c="seed" min="1" max="4294967295" aria-label="Run number">. <button class="act" id="another" type="button">Draw another</button></p>
-  <p>Save <button class="act" id="png" type="button">the picture</button>, <button class="act" id="nwk" type="button">both trees</button> or <button class="act" id="json" type="button">the whole run</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to it</span>. The code is <a href="https://github.com/EvoLandEco/EvoLab">on GitHub</a>. <span id="note" role="status"></span></p>
+  <p>Save <button class="act" id="png" type="button">the image</button>, <button class="act" id="nwk" type="button">both trees</button> or <button class="act" id="json" type="button">the whole run</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to it</span>. The code is <a href="https://github.com/EvoLandEco/EvoLab">on GitHub</a>. <span id="note" role="status"></span></p>
 </section>
 
 <div class="more pair">
   <section><h2>One history, read twice</h2>
-    <p>On the left, the tree as it happened. On the right, the tree that the traits alone suggest, by average linkage (UPGMA). <b class="key">Blue</b> marks the groups found in both.</p>
+    <p>Left: the true tree. Right: the tree inferred from traits alone by average linkage (UPGMA). <b class="key">Blue</b> marks groups found in both.</p>
     <div class="plot"><canvas id="trees" role="img" aria-label="Two trees of the same species, face to face"></canvas></div>
     <p class="cap" id="agree"></p></section>
   <section><h2>Species in trait space</h2>
@@ -1720,7 +1720,7 @@ $('#link')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(to);
     note('Link copied.');
   } catch {
-    note('The browser did not allow copying. The address bar holds the link.');
+    note('Your browser blocked copying. Copy the link from the address bar.');
   }
 });
 if (!own) $$('.own').forEach(e => (e.hidden = true));
@@ -2218,9 +2218,9 @@ function trees() {
   $('#agree').textContent =
     n < 3
       ? n
-        ? 'With fewer than three species there is only one possible tree.'
-        : 'No species is left to compare.'
-      : `${shared.size ? `They share ${shared.size} of ${trees.of} groups.` : `They share none of the ${trees.of} groups.`}${trees.r === null ? '' : ` The number of splits between two species in one tree and in the other correlate at r = ${trees.r.toFixed(2).replace('-', '−')}.`}`;
+        ? 'With fewer than three species, only one tree is possible.'
+        : 'No species remain to compare.'
+      : `${shared.size ? `They share ${shared.size} of ${trees.of} groups.` : `They share none of the ${trees.of} groups.`}${trees.r === null ? '' : ` The number of splits between species pairs correlates across the two trees (r = ${trees.r.toFixed(2).replace('-', '−')}).`}`;
   both.draw();
   traitspace();
   room.draw();
@@ -2393,13 +2393,13 @@ function traitspace() {
     y: d > 1 ? dot(k.trait, ax.axes[1]) : 0,
   }));
   $('#spacetext').textContent =
-    'Each dot is a species, joined to the one it came from. ' +
+    'Each dot is a species, linked to its parent. ' +
     (d === 1
-      ? 'There is one trait, so all dots lie on one line.'
+      ? 'With one trait, all dots lie on a line.'
       : ax.share && d > 2
-        ? `The plane shows the two directions in which species differ most, ${Math.round(100 * (ax.share[0] + ax.share[1]))}% of all variation.`
+        ? `The plane shows the two axes along which species differ most (${Math.round(100 * (ax.share[0] + ax.share[1]))}% of total variation).`
         : d === 2
-          ? 'The plane shows both traits, turned to where species differ most.'
+          ? 'The plane shows both traits, rotated along the main axes of variation.'
           : 'The plane shows the first two traits.');
 }
 const room = sheet($('#space'), (g, w, h) => {
@@ -2568,7 +2568,7 @@ function tell() {
     }[e.kind];
     out =
       clock.at >= clock.end * 0.9999
-        ? `After ${plural(step, 'event')}, <b>${plural(live, 'lineage lives', 'lineages live')}</b>${dead ? ` and ${dead} ${dead === 1 ? 'has' : 'have'} died out` : ''}. They make up <b>${plural(S.species.length, 'species', 'species')}</b>${sp === S.species.length ? (sp > 1 ? ', all alive' : '') : sp ? `, ${sp} of them alive` : ', none of them alive'}.${sp < S.species.length ? ' White blocks are species that are gone.' : ''}`
+        ? `After ${plural(step, 'event')}, <b>${plural(live, 'lineage lives', 'lineages live')}</b>${dead ? ` and ${dead} ${dead === 1 ? 'has' : 'have'} died out` : ''}. They form <b>${plural(S.species.length, 'species', 'species')}</b>${sp === S.species.length ? (sp > 1 ? ', all alive' : '') : sp ? `, ${sp} of them alive` : ', none of them alive'}.${sp < S.species.length ? ' White blocks show extinct species.' : ''}`
         : `Time ${f(t)}. ${what} ${plural(live, 'lineage', 'lineages')} in ${plural(sp, 'living species', 'living species')}.`;
   }
   if (box.innerHTML !== out) box.innerHTML = out;

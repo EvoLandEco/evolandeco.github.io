@@ -84,7 +84,7 @@ ${visits}
 
 const place = key => PLACES.find(row => row[1] === key);
 const total = photography.albums.reduce((sum, album) => sum + album.photos.length, 0);
-page({ address: ROOT, title: "Footprint", about: `${total} photographs from ${photography.albums.length} countries, opened from a map of the world as seen from Wageningen.`,
+page({ address: ROOT, title: "Footprint", about: `${total} photographs from ${photography.albums.length} countries on a map of the world as seen from Wageningen.`,
   picture: `${origin}/home/share.png`, view: "world", hall: { side: views.world(lib), map: drawMap(true, true) } });
 for (const set of lib.sets.values()) {
   const cover = set.month ? set.photos[0].id : place(set.key)[7];

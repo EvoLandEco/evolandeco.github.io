@@ -862,15 +862,15 @@ main {
 
 <section class="setup" aria-label="The model">
   <p class="lead">Species split, move and die out on a grid. Every rate depends on who else lives in the same hexagon.</p>
-  <p class="small">Each dot is a species. Its colour is its place in the family tree, so close relatives look alike. Drag a blue number to change the run.</p>
+  <p class="small">Each dot is a species. Colour shows position in the family tree, so close relatives look similar. Drag a blue number to rerun.</p>
   <div class="starts" role="group" aria-label="Ready-made settings"></div>
-  <p>Pressing the map <select data-c="press" aria-label="What pressing the map does"><option value="look">describes a hexagon</option><option value="wall">draws barriers</option><option value="start">moves the start</option></select>. <button class="act" id="undraw" type="button" hidden>Clear what I drew</button></p>
-  <div class="para"><h2>Land.</h2> <p>There are <input type="range" data-c="radius" min="1" max="12" step="1" aria-label="Hexagons from centre to edge"> hexagons from centre to edge, and <input type="range" data-c="barriers" min="0" max=".6" step=".01" data-unit="%" aria-label="Share of barriers"> of them are barriers. The first species lives <select data-c="start" aria-label="Where the first species lives"><option value="center">in the centre</option><option value="random">anywhere</option><option value="edge">at the edge</option></select>.</p></div>
-  <div class="para"><h2>Rates.</h2> <p>The basic rates are <input type="range" data-c="birth" min="0" max="1" step=".01" aria-label="Rate of splitting"> for splitting, <input type="range" data-c="death" min="0" max="1" step=".01" aria-label="Rate of dying out"> for dying out and <input type="range" data-c="move" min="0" max="1" step=".01" aria-label="Rate of moving"> for moving next door.</p></div>
+  <p>Pressing the map <select data-c="press" aria-label="What pressing the map does"><option value="look">describes a hexagon</option><option value="wall">draws barriers</option><option value="start">moves the start</option></select>. <button class="act" id="undraw" type="button" hidden>Clear drawings</button></p>
+  <div class="para"><h2>Grid.</h2> <p>There are <input type="range" data-c="radius" min="1" max="12" step="1" aria-label="Hexagons from centre to edge"> hexagons from centre to edge, with <input type="range" data-c="barriers" min="0" max=".6" step=".01" data-unit="%" aria-label="Share of barriers"> barriers. The first species starts <select data-c="start" aria-label="Where the first species starts"><option value="center">in the centre</option><option value="random">anywhere</option><option value="edge">at the edge</option></select>.</p></div>
+  <div class="para"><h2>Rates.</h2> <p>Base rates are <input type="range" data-c="birth" min="0" max="1" step=".01" aria-label="Rate of splitting"> for splitting, <input type="range" data-c="death" min="0" max="1" step=".01" aria-label="Rate of dying out"> for dying out and <input type="range" data-c="move" min="0" max="1" step=".01" aria-label="Rate of moving"> for moving next door.</p></div>
   <div class="para"><h2>Crowding.</h2> <p>Each species in the hexagon changes splitting by <input type="range" data-c="betaN" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Beta N, effect of each species on splitting"> (β<sub>N</sub>), dying out by <input type="range" data-c="gammaN" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Gamma N, effect of each species on dying out"> (γ<sub>N</sub>) and moving by <input type="range" data-c="deltaN" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Delta N, effect of each species on moving"> (δ<sub>N</sub>).</p></div>
-  <div class="para"><h2>Kinship.</h2> <p>Φ is the total branch length of the tree that joins the species of a hexagon. Each unit of it changes splitting by <input type="range" data-c="betaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Beta Phi, effect of phylogenetic diversity on splitting"> (β<sub>Φ</sub>), dying out by <input type="range" data-c="gammaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Gamma Phi, effect of phylogenetic diversity on dying out"> (γ<sub>Φ</sub>) and moving by <input type="range" data-c="deltaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Delta Phi, effect of phylogenetic diversity on moving"> (δ<sub>Φ</sub>).</p></div>
-  <p>The run lasts <input type="range" data-c="time" min="1" max="30" step="1" aria-label="Length of the run"> units of time. This is run <input class="seed" type="number" data-c="seed" min="1" max="4294967295" aria-label="Run number">. <button class="act" id="another" type="button">Draw another</button></p>
-  <p>Save <button class="act" id="png" type="button">the picture</button>, <button class="act" id="nwk" type="button">the tree</button> or <button class="act" id="csv" type="button">every event</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to this run</span>. <span id="note" role="status"></span></p>
+  <div class="para"><h2>Kinship.</h2> <p>Φ is the total branch length of the tree joining the species in a hexagon. Each unit changes splitting by <input type="range" data-c="betaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Beta Phi, effect of phylogenetic diversity on splitting"> (β<sub>Φ</sub>), dying out by <input type="range" data-c="gammaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Gamma Phi, effect of phylogenetic diversity on dying out"> (γ<sub>Φ</sub>) and moving by <input type="range" data-c="deltaPhi" min="-.1" max=".1" step=".001" data-sign="1" aria-label="Delta Phi, effect of phylogenetic diversity on moving"> (δ<sub>Φ</sub>).</p></div>
+  <p>The run lasts <input type="range" data-c="time" min="1" max="30" step="1" aria-label="Length of the run"> time units. This is run <input class="seed" type="number" data-c="seed" min="1" max="4294967295" aria-label="Run number">. <button class="act" id="another" type="button">Draw another</button></p>
+  <p>Save <button class="act" id="png" type="button">the image</button>, <button class="act" id="nwk" type="button">the tree</button> or <button class="act" id="csv" type="button">every event</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to this run</span>. <span id="note" role="status"></span></p>
 </section>
 
 <div class="more pair">
@@ -1637,7 +1637,7 @@ $('#link')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(to);
     note('Link copied.');
   } catch {
-    note('The browser did not allow copying. The address bar holds the link.');
+    note('Your browser blocked copying. Copy the link from the address bar.');
   }
 });
 if (!own) $$('.own').forEach(e => (e.hidden = true));
@@ -2265,7 +2265,7 @@ function kin() {
       ? 'With fewer than three living species there is nothing to compare.'
       : ok.length < 2
         ? 'All living species are about equally related.'
-        : `Species that split recently are ${ok[0][0].toFixed(1)} hexagons apart, the oldest pairs ${ok[ok.length - 1][0].toFixed(1)}. The dashed line is the average of all pairs.`;
+        : `Recently split species are ${ok[0][0].toFixed(1)} hexagons apart; the oldest pairs are ${ok[ok.length - 1][0].toFixed(1)}. The dashed line is the mean of all pairs.`;
 }
 const apart = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
 const near = sheet($('#near'), (g, w, h) => {
@@ -2363,8 +2363,8 @@ const rates = sheet($('#rates'), (g, w, h) => {
   text(g, 'species in the hexagon', (l + r) / 2, h - 5, { align: 'center', fill: tint('mute') });
   const full = list.filter(x => x.end >= x.split).length,
     line = !list.length
-      ? 'No species is left.'
-      : `Each dot is an occupied hexagon at this moment: blue for the rate of splitting, pink for dying out. In ${full} of ${list.length} hexagons dying out has caught up, so no more species fit there.`;
+      ? 'No species remain.'
+      : `Each dot is an occupied hexagon: blue for the rate of splitting, pink for dying out. In ${full} of ${list.length} hexagons, dying out has caught up, so no more species fit.`;
   if ($('#ratetext').textContent !== line) $('#ratetext').textContent = line;
 });
 
@@ -2381,7 +2381,7 @@ function tell() {
     else if (!ids.length) out = `<b>No species</b> here at time ${f(now.t)}.`;
     else {
       const r = rateIn(ids);
-      out = `<b>${plural(ids.length, 'species', 'species')}</b> here at time ${f(now.t)}${ids.length > 1 ? `, joined by a tree of length Φ = ${f(r.p)}` : ''}. Each one splits at rate ${r.split.toFixed(2)}, dies out at ${r.end.toFixed(2)} and moves at ${r.move.toFixed(2)}.`;
+      out = `<b>${plural(ids.length, 'species', 'species')}</b> here at time ${f(now.t)}${ids.length > 1 ? `, joined by a tree of length Φ = ${f(r.p)}` : ''}. ${ids.length === 1 ? 'It' : 'Each'} splits at rate ${r.split.toFixed(2)}, dies out at ${r.end.toFixed(2)} and moves at ${r.move.toFixed(2)}.`;
     }
   } else if (o?.id) {
     const s = R.species[o.id - 1],
@@ -2394,7 +2394,7 @@ function tell() {
       dead = R.species.filter(s => s.died !== null && s.died <= now.t).length;
     out = !now.alive
       ? `By time ${f(now.t)}, <b>every species has died out</b>. Try another run.`
-      : `Time ${f(now.t)}. <b>${plural(now.alive, 'species lives', 'species live')}</b> in ${busy} of ${open} hexagons, and ${dead} ${dead === 1 ? 'has' : 'have'} died out.${R.full && clock.last ? ' The run stops here, at the largest number of species it can hold.' : ''}`;
+      : `Time ${f(now.t)}. <b>${plural(now.alive, 'species lives', 'species live')}</b> in ${busy} of ${open} hexagons, and ${dead} ${dead === 1 ? 'has' : 'have'} died out.${R.full && clock.last ? ' The run stops here, at the maximum number of species.' : ''}`;
   }
   if (box.innerHTML !== out) box.innerHTML = out;
 }

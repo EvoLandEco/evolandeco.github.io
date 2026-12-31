@@ -894,20 +894,20 @@ main {
 </section>
 
 <section class="setup" aria-label="The model">
-  <p class="lead">Detail where you need it: one region is shown farm by farm, the other 39 as single points.</p>
+  <p class="lead">One region is shown farm by farm, and the other 39 as single points.</p>
   <p class="small">Drag a blue number and everything redraws.</p>
   <div class="starts" role="group" aria-label="Ready-made settings"></div>
-  <div class="para"><h2>Places.</h2> <p><select data-c="region" aria-label="Region to open up"></select> is opened up into <input type="range" data-c="farms" min="5" max="100" step="1" aria-label="Number of farms"> farms, placed at random. Press a region on the map to open that one instead.</p></div>
-  <div class="para"><h2>Movements.</h2> <p>From one day to the next, a movement goes on with probability <input type="range" data-c="keep" min="0" max=".98" step=".01" data-unit="%" aria-label="Probability that a movement goes on">. A new one starts between two farms with probability <input type="range" data-c="freshFarms" min="0" max=".25" step=".005" data-unit="%" aria-label="Probability of a new movement between two farms">, and between any other two places with <input type="range" data-c="fresh" min="0" max=".12" step=".001" data-unit="%" aria-label="Probability of a new movement between other places">.</p></div>
+  <div class="para"><h2>Places.</h2> <p><select data-c="region" aria-label="Region to expand"></select> is expanded into <input type="range" data-c="farms" min="5" max="100" step="1" aria-label="Number of farms"> randomly placed farms. Press another region on the map to expand it instead.</p></div>
+  <div class="para"><h2>Movements.</h2> <p>Each day, a movement continues with probability <input type="range" data-c="keep" min="0" max=".98" step=".01" data-unit="%" aria-label="Probability that a movement continues">. A new one starts with probability <input type="range" data-c="freshFarms" min="0" max=".25" step=".005" data-unit="%" aria-label="Probability of a new movement between two farms"> between two farms and <input type="range" data-c="fresh" min="0" max=".12" step=".001" data-unit="%" aria-label="Probability of a new movement between any other pair"> between any other pair.</p></div>
   <div class="para"><h2>Volumes.</h2> <p>A new movement has a volume between 1 and 120, which then varies by up to 15% a day. The walk and the spectrum <select data-c="volumes" aria-label="Use of volumes"><option value="no">leave volumes out</option><option value="yes">count volumes</option></select>.</p></div>
-  <div class="para"><h2>Direction.</h2> <p>In the spectrum, a one-way movement turns the phase by <input type="range" data-c="q" min="0" max=".5" step=".01" aria-label="Charge q, as part of a full turn"> of a full turn. At 0, direction does not count.</p></div>
+  <div class="para"><h2>Direction.</h2> <p>In the spectrum, a one-way movement shifts the phase by <input type="range" data-c="q" min="0" max=".5" step=".01" aria-label="Charge q, as part of a full turn"> of a full turn. At 0, direction is ignored.</p></div>
   <p>Colour the lines by <select data-c="paint" aria-label="Colour of the lines"><option value="age">what is new</option><option value="who">who is involved</option></select>.</p>
   <p>This is run <input class="seed" type="number" data-c="seed" min="1" max="4294967295" aria-label="Run number">. <button class="act" id="another" type="button">Draw another</button></p>
-  <p>Save <button class="act" id="png" type="button">the picture</button>, <button class="act" id="moves" type="button">all movements</button> or <button class="act" id="daily" type="button">the daily figures</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to this run</span>. The code is <a href="https://github.com/EvoLandEco/NetSpectra">on GitHub</a>. <span id="note" role="status"></span></p>
+  <p>Save <button class="act" id="png" type="button">the image</button>, <button class="act" id="moves" type="button">all movements</button> or <button class="act" id="daily" type="button">the daily figures</button><span class="own">, or <button class="act" id="link" type="button">copy a link</button> to this run</span>. The code is <a href="https://github.com/EvoLandEco/NetSpectra">on GitHub</a>. <span id="note" role="status"></span></p>
 </section>
 
 <div class="more">
-  <section><h2>Places that take part</h2><p id="placestext"></p><div class="plot score"><canvas id="places" role="img" aria-label="Places that take part per day"></canvas></div></section>
+  <section><h2>Active places</h2><p id="placestext"></p><div class="plot score"><canvas id="places" role="img" aria-label="Active places per day"></canvas></div></section>
   <section><h2>Where a random walk spends its time</h2><p id="walktext"></p><div class="plot score"><canvas id="walk" role="img" aria-label="Share of a random walk on farms per day"></canvas></div></section>
   <section><h2>The spectrum of the network</h2><p id="spectext"></p><div class="plot score tall"><canvas id="spec" role="img" aria-label="Eigenvalues of the magnetic Laplacian per day"></canvas></div></section>
 </div>
@@ -2164,7 +2164,7 @@ $('#link')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(to);
     note('Link copied.');
   } catch {
-    note('The browser did not allow copying. The address bar holds the link.');
+    note('Your browser blocked copying. Copy the link from the address bar.');
   }
 });
 if (!own) $$('.own').forEach(e => (e.hidden = true));
@@ -2827,16 +2827,16 @@ function scores() {
     r = walks[day],
     v = spectra[day];
   const parts = [
-    p.kept && key('blue', p.kept + ' stay on'),
+    p.kept && key('blue', p.kept + (p.kept === 1 ? ' continues' : ' continue')),
     p.back && key('kin2', p.back + (p.back === 1 ? ' is back' : ' are back')),
     p.fresh && key('herd', p.fresh + (p.fresh === 1 ? ' is new' : ' are new')),
   ].filter(Boolean);
   $('#placestext').innerHTML =
-    `On day ${day + 1}, ${p.all === N.n ? 'all' : p.all + ' of'} ${N.n} farms and regions send or receive something${p.all ? ': ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${p.gone ? `Below the line, the ${p.gone} that dropped out.` : day ? 'None dropped out.' : ''} This is temporal node appearance (TNA); the bars under the map show the same for movements (TEA).`;
+    `On day ${day + 1}, ${p.all === N.n ? 'all' : p.all + ' of'} ${N.n} farms and regions are active${p.all ? ': ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${p.gone ? `Below the line, ${p.gone} dropped out.` : day ? 'None dropped out.' : ''} This is temporal node appearance (TNA); the bars under the map show the same for movements (TEA).`;
   if (r)
     $('#walktext').innerHTML = Number.isNaN(r.farms)
       ? `On day ${day + 1} no two places can reach each other in both directions, so there is no walk to follow.`
-      : `Follow movements at random on day ${day + 1} and you are on ${key('herd', `a farm ${Math.round(100 * r.farms)}%`)} of the time, in ${key('rail', 'another region')} otherwise. This share is the π-mass, for a walk among the ${r.size} places that can all reach one another.`;
+      : `Follow movements at random on day ${day + 1} and you spend ${key('herd', `${Math.round(100 * r.farms)}% of the time on a farm`)}, and ${key('rail', 'the rest in other regions')}. This share is the π-mass across the ${r.size} places that can all reach one another.`;
   if (v) {
     const zero = v.filter(x => Math.abs(x) < 1e-8).length,
       first = v.find(x => x > 1e-8);
@@ -2866,16 +2866,16 @@ function tell() {
       a = n(e => e.u === i),
       b = n(e => e.v === i),
       p = N.nodes[i];
-    out = `<b>${esc(nameOf(i))}</b>${p.farm ? ' in ' + esc(N.focal.name) : ''} sends ${plural(a, 'movement')} and receives ${b} on day ${day + 1}.${p.farm ? '' : ' Press to open this region farm by farm.'}`;
+    out = `<b>${esc(nameOf(i))}</b>${p.farm ? ' in ' + esc(N.focal.name) : ''} sends ${plural(a, 'movement')} and receives ${b} on day ${day + 1}.${p.farm ? '' : ' Press to view this region farm by farm.'}`;
   } else if (C.paint === 'who')
     out = `Day ${day + 1} has <b>${plural(m.all, 'movement')}</b>: ${key('near', n(e => e.block === 0) + ' between farms')}, ${key('kept', n(e => e.block === 1) + ' leaving the farms')}, ${key('fresh', n(e => e.block === 2) + ' coming in')} and ${key('far', n(e => e.block === 3) + ' between other regions')}.`;
   else {
     const parts = [
-      m.kept && key('blue', m.kept + (m.kept === 1 ? ' goes on' : ' go on')),
-      m.back && key('kin2', m.back + (m.back === 1 ? ' is back' : ' are back')),
+      m.kept && key('blue', m.kept + (m.kept === 1 ? ' continues' : ' continue')),
+      m.back && key('kin2', m.back + (m.back === 1 ? ' returns' : ' return')),
       m.fresh && key('herd', m.fresh + (m.fresh === 1 ? ' is new' : ' are new')),
     ].filter(Boolean);
-    out = `Day ${day + 1} has <b>${plural(m.all, 'movement')}</b>${m.all ? ': ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${m.gone ? `${m.gone} from the day before ended, drawn below the line.` : ''}`;
+    out = `Day ${day + 1} has <b>${plural(m.all, 'movement')}</b>${m.all ? ': ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${m.gone ? `${m.gone} from the day before ended (below the line).` : ''}`;
   }
   if (box.innerHTML !== out) box.innerHTML = out;
 }
