@@ -1,7 +1,7 @@
 import photography from "../src/content-data/photography-public.json";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const routes = ["/", "/research", "/publications", "/software", "/blog", "/photography"];
+const routes = ["/research", "/publications", "/software", "/blog", "/photography"];
 test("Desktop and mobile layouts, themes, navigation and accessibility", async ({
   page,
 }) => {
@@ -33,7 +33,7 @@ test("Desktop and mobile layouts, themes, navigation and accessibility", async (
           })),
         ).toEqual([]);
         await page.screenshot({
-          path: `evidence/${route.slice(1) || "home"}-${width}-${theme}.png`,
+          path: `evidence/${route.slice(1)}-${width}-${theme}.png`,
           fullPage: true,
         });
       }
@@ -94,37 +94,6 @@ test("Gallery modal, history, keyboard, focus and direct image routes", async ({
 test("Decorative motion settles and respects reduced motion", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: /pause|play globe|resume motion/i }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: "Research experience", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".hero > div:first-child a")).toHaveCount(3);
-  await expect(
-    page.getByText("China → Netherlands", { exact: true }),
-  ).toHaveCount(0);
-  for (const name of ["Teaching & service", "Languages"]) {
-    await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
-  }
-  const globe = page.getByTestId("signature-globe");
-  await expect(globe.locator(".globe-beam")).toHaveCount(10);
-  await expect(globe.locator("linearGradient")).toHaveCount(10);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(globe).toHaveAttribute("data-motion-state", "paused", {
-    timeout: 7000,
-  });
-  const canvas = globe.locator("canvas").first();
-  await expect(canvas).toHaveAttribute("data-markers", "9");
-  await expect(canvas).toHaveAttribute("data-arcs", "10");
-  const angle = await canvas.getAttribute("data-angle");
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
-  expect(await canvas.getAttribute("data-angle")).toBe(angle);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/software");
   await expect(page.locator('.terminal-group[data-kind="developed"] .terminal-entry')).toHaveCount(8);
@@ -139,11 +108,7 @@ test("Decorative motion settles and respects reduced motion", async ({
     page.getByRole("button", { name: /pause|play|show full output/i }),
   ).toHaveCount(0);
   await page.goto("/about");
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator("#education .timeline-icon")).toHaveCount(3);
-  await expect(
-    page.locator("#education [data-timeline-line]").first(),
-  ).toBeVisible();
+  await expect(page).toHaveURL("/");
 });
 test("Core content and full-image routes without JavaScript", async ({
   browser, baseURL,
@@ -223,7 +188,7 @@ test("Album search and embedded technical articles", async ({ page }) => {
 });
 
 test("Portrait profile preview supports hover, keyboard and tap", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/research");
   const trigger = page.getByRole("button", { name: "About Tianjian Qin" });
   const card = page.getByRole("region", { name: "Tianjian Qin profile" });
   await trigger.hover();
@@ -248,7 +213,7 @@ test("Portrait profile preview supports hover, keyboard and tap", async ({ page 
 
 test("Dock magnification follows placement and motion preferences", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/research");
   const link = page.locator(".site-dock a").first();
   const icon = link.locator(".nav-item");
   await link.hover();
@@ -308,7 +273,7 @@ test("Research presents its visual introduction; software has an aligned termina
 
 test('Theme button switches and remembers the selected appearance', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/research');
   const toggle = page.getByRole('switch', { name: 'Dark mode' });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await toggle.click();
@@ -323,7 +288,7 @@ test('Theme button switches and remembers the selected appearance', async ({ pag
 
 test('Header labels appear only when the bottom dock has enough room', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const [route, label] of [['/', 'About me'], ['/research', 'Research'], ['/publications', 'Publications'], ['/software', 'Software'], ['/blog', 'Blog'], ['/photography', 'Footprint']]) {
+  for (const [route, label] of [['/research', 'Research'], ['/publications', 'Publications'], ['/software', 'Software'], ['/blog', 'Blog'], ['/photography', 'Footprint']]) {
     await page.goto(route);
     await expect(page.locator('.dock-page-label')).toHaveText(label);
     await expect(page.locator('.dock-page-label')).toBeHidden();
@@ -331,7 +296,7 @@ test('Header labels appear only when the bottom dock has enough room', async ({ 
     await expect(page.locator('.dock-page-label')).toBeVisible();
     await page.setViewportSize({ width: 320, height: 800 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (route !== '/') await expect(page.locator('.page-head .eyebrow')).toBeHidden();
+    await expect(page.locator('.page-head .eyebrow')).toBeHidden();
   }
   await page.setViewportSize({ width: 1024, height: 800 });
   await expect(page.locator('.dock-page-label')).toBeHidden();
@@ -394,20 +359,6 @@ test("Blog groups notes by subject with working reader routes", async ({ page })
   await expect(page.locator('.exploration-frame')).toHaveAttribute('src', '/explorations/evolab.html');
   await page.goto('/software');
   await expect(page.getByRole('heading', { name: 'Technical notes' })).toHaveCount(0);
-});
-
-test("Globe callout opens ATLAS in the same tab", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto('/');
-  const link = page.getByRole('link', { name: 'Open ATLAS', exact: true });
-  await expect(link).toHaveAttribute('href', '/atlas/');
-  await page.locator('.globe-frame').hover();
-  await expect(link).toHaveCSS('opacity', '1');
-  await page.mouse.move(0, 0);
-  await link.focus();
-  await expect(link).toHaveCSS('opacity', '1');
-  await link.click();
-  await expect(page).toHaveURL(/\/atlas\/$/);
 });
 
 test("Embedded notes share controls and follow the site theme", async ({ page }) => {
@@ -482,7 +433,7 @@ test("Animated theme switcher persists the selected theme", async ({ page }) => 
 
 test("Blog and Footprint are available from the dock", async ({ page }) => {
   for (const path of ['/blog/', '/photography/']) {
-    await page.goto('/');
+    await page.goto('/research/');
     const item = page.locator(`.site-dock a[href="${path}"]`);
     await expect(item).not.toHaveAttribute('aria-disabled');
     await item.click();
@@ -501,60 +452,6 @@ test("Icon cloud keeps running while visible", async ({ page }) => {
   await expect(cloud).toHaveAttribute('data-motion-state', 'running');
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(cloud).toHaveAttribute('data-motion-state', 'paused');
-});
-
-test("Pointer focus does not hold the globe callout open", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto('/');
-  for (const selector of ['.globe-frame', '.globe-atlas']) {
-    await page.locator('.globe-frame').hover();
-    await page.locator(selector).evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
-    await page.locator(selector).click();
-    await page.mouse.move(0, 0);
-    await expect(page.locator('.globe-atlas')).toHaveCSS('opacity', '0');
-  }
-  await page.keyboard.press('Tab');
-  await page.locator('.globe-frame').focus();
-  await expect(page.locator('.globe-atlas')).toHaveCSS('opacity', '1');
-});
-
-test("Globe animation avoids stylesheet churn and cleans up renderer wrappers", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto('/');
-  const globe = page.getByTestId('signature-globe');
-  await expect(globe).toHaveAttribute('data-motion-state', 'running');
-  const canvas = globe.locator('canvas[data-markers]');
-  const angle = await canvas.getAttribute('data-angle');
-  const writes = await page.evaluate(async () => {
-    let writes = 0;
-    const observer = new MutationObserver(records => { writes += records.length; });
-    observer.observe(document.head, { childList: true, characterData: true, subtree: true });
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    observer.disconnect();
-    return writes;
-  });
-  expect(writes).toBe(0);
-  expect(await canvas.getAttribute('data-angle')).not.toBe(angle);
-  for (let i = 0; i < 3; i++) {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(globe).toHaveAttribute('data-motion-state', 'paused');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(globe).toHaveAttribute('data-motion-state', 'running');
-  }
-  await expect(canvas).toHaveCount(1);
-});
-
-
-test("Phone globe opens ATLAS without an external tab", async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.locator('.globe-atlas')).toBeHidden();
-  await page.getByRole('link', { name: 'Explore ATLAS from the globe' }).tap();
-  await expect(page).toHaveURL(/\/atlas\/$/);
-  await expect(page.getByRole('heading', { name: 'ATLAS', exact: true })).toBeVisible();
-  expect(context.pages()).toHaveLength(1);
-  await context.close();
 });
 
 test("Image placeholders cover delayed downloads and viewer navigation", async ({ page }) => {
@@ -593,7 +490,7 @@ test("Image placeholders cover delayed downloads and viewer navigation", async (
 
 test("Decorative networks pause outside the viewport and resume on return", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/research');
   const top = page.locator('.top-network');
   const contact = page.locator('.contact-section .network-backdrop');
   await expect(top).toHaveAttribute('data-playing', 'true');

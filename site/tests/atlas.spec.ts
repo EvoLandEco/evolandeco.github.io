@@ -86,7 +86,7 @@ test("ATLAS entry, date windows, evidence and source focus", async ({ page }) =>
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto("/");
-  await page.getByRole("link", { name: "Explore ATLAS from the globe" }).click();
+  await page.getByRole("link", { name: "Open ATLAS", exact: true }).click();
   await expect(page).toHaveURL(/\/atlas\/$/);
   await expect(page.locator(".atlas-page")).toHaveAttribute("data-ready", "true");
   await expect(page.locator("html")).not.toHaveAttribute("data-atlas-transition");
@@ -331,8 +331,8 @@ for (const width of [390, 1280]) test(`ATLAS captures a painted globe before loa
     if (width === 1280) await download;
     await route.fallback();
   });
-  await page.goto("/");
-  await page.getByRole("link", { name: "Explore ATLAS from the globe" }).click();
+  await page.goto("/research/");
+  await page.getByRole("link", { name: "ATLAS", exact: true }).click();
   try {
     await expect(page.locator("html")).toHaveAttribute("data-captured-globe", "9");
     await expect(page.locator("html")).not.toHaveAttribute("data-atlas-transition");
@@ -342,29 +342,14 @@ for (const width of [390, 1280]) test(`ATLAS captures a painted globe before loa
   expect(requestedDuringTransition).toBe(false);
 });
 
-test("ATLAS returns to Home through a shrinking globe transition", async ({ page }) => {
+test("ATLAS returns to Home", async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/atlas/");
-    await select(page, "Reporting topic", "Crimean-Congo haemorrhagic fever · Spain");
-    await expect(page.locator('canvas[data-markers]')).toHaveAttribute("data-tilt", "0.70162");
-    const wide = (await page.locator('.atlas-globe-frame').boundingBox())!.width;
     await page.getByRole("link", { name: "Home", exact: true }).click();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('html')).toHaveAttribute("data-atlas-transition", "active");
-    const globe = page.locator('.globe-interaction > .globe-frame');
-    await expect(globe).toHaveCSS("view-transition-name", "atlas-globe");
-    expect((await globe.boundingBox())!.width).toBeLessThan(wide);
-    await expect(globe.locator('canvas[data-markers]')).toHaveAttribute("data-tilt", "0.22000");
-    await expect(page.locator('html')).not.toHaveAttribute("data-atlas-transition");
-    await expect(globe).toHaveCSS("view-transition-name", "none");
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Tianjian Qin");
   }
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/atlas/");
-  await page.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('html')).not.toHaveAttribute("data-atlas-transition");
 });
 
 test("Event and link info use connected callouts", async ({ page }) => {

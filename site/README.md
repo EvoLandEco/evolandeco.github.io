@@ -19,11 +19,11 @@ pnpm build
 pnpm start
 ```
 
-The six destinations are Home, Research, Publications, Software, Blog and Footprint. Home contains the identity, globe and timelines; `/about` redirects to Home. Blog collects six technical notes and four interactive explorations. Article documents live in `public/reading`, with server-rendered article bodies in `content/writing`. Simulations live in `public/explorations`, and their shared assets live in `public/notebook-assets`. These routes build and run entirely from the site directory.
+The six destinations are Home, Research, Publications, Software, Blog and Footprint. Home is a static document, `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. `/about` redirects to Home. Blog collects six technical notes. Article documents live in `public/reading`, with server-rendered article bodies in `content/writing` and their assets in `public/notebook-assets`. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
 
 ## Content
 
-Professional facts live in `src/content-data/portfolio.json`. Research prose lives in `content/research/`. The supplied September 2026 CV is served at `/Tianjian-Qin-CV.pdf`. Build preparation validates references and produces individual BibTeX downloads and an allowlist for browser components.
+Professional facts live in `src/content-data/portfolio.json`. Research prose lives in `content/research/`. Home carries the same facts in its own text. The CV is served at `/Tianjian-Qin-CV.pdf`, and the publication list of Home at `/Tianjian-Qin-publications.bib`. Build preparation validates references and produces individual BibTeX downloads and an allowlist for browser components.
 
 Footprint photographs are organized by country and hosted in Cloudflare R2. See [PHOTOGRAPHY.md](PHOTOGRAPHY.md) for image preparation, publishing and hosting.
 
@@ -44,7 +44,7 @@ pnpm test:e2e
 
 Browser tests use the static preview server at port 3000. `CHROMIUM_PATH` can select an installed Chromium executable. Screenshots and test reports are stored in `evidence/`.
 
-With the production preview running, `node scripts/profile-globe.mjs /tmp/globe-profile.json` measures Home and ATLAS during rotation, in workspace mode, with reduced motion and offscreen. It reports median main-thread, script, style and layout time across three three-second samples using [Chromium performance metrics](https://chromedevtools.github.io/devtools-protocol/tot/Performance/). Run it without concurrent browser tests. These local measurements do not represent total desktop-app CPU usage or GPU utilization.
+With the production preview running, `node scripts/profile-globe.mjs /tmp/globe-profile.json` measures the ATLAS globe during rotation, in workspace mode, with reduced motion and offscreen. It reports median main-thread, script, style and layout time across three three-second samples using [Chromium performance metrics](https://chromedevtools.github.io/devtools-protocol/tot/Performance/). Run it without concurrent browser tests. These local measurements do not represent total desktop-app CPU usage or GPU utilization.
 
 ## ATLAS
 

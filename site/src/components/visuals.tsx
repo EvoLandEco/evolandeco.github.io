@@ -1,14 +1,10 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
-import { useAtlasNavigation } from "./atlas-navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useTheme } from "next-themes";
-import { Globe2, TerminalSquare, Users, Package, Github, Linkedin, Fingerprint, GitBranch, Network, MapPin, BrainCircuit, ChartNoAxesCombined, Code2, ArrowUpRight } from "lucide-react";
+import { Globe2, TerminalSquare, Users, Package, Github, GitBranch, Network, MapPin, BrainCircuit, ChartNoAxesCombined, Code2 } from "lucide-react";
 import softwareCards from "@/content-data/software-presentation.json";
 import portfolio from "@/content-data/portfolio.json";
-import { ShinyButton } from "./magicui/shiny-button";
-import { Globe } from "./magicui/globe";
 import { IconCloud } from "./magicui/icon-cloud";
 import { AnimatedBeam } from "./magicui/animated-beam";
 import { AuroraText } from "./magicui/aurora-text";
@@ -18,44 +14,6 @@ import { Terminal, TypingAnimation } from "./magicui/terminal";
 import { usePanelMotion } from "./motion-policy";
 import data from "@/content-data/ui-content.json";
 const images = data.iconCloudItems.map((i) => i.assetPath);
-export function AcademicGlobe() {
-  const [calloutActive, setCalloutActive] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const m = usePanelMotion(panel, true);
-  const { open, transitioning } = useAtlasNavigation();
-  return (
-    <div ref={panel} className="globe-panel" data-testid="signature-globe" data-motion-state={m.playing ? "running" : "paused"}>
-      <div className="globe-interaction"
-        onPointerEnter={() => setCalloutActive(true)} onPointerLeave={() => setCalloutActive(false)}
-        onFocusCapture={() => setCalloutActive(true)} onBlurCapture={() => setCalloutActive(false)}>
-        <Link className="globe-frame" href="/atlas/" onClick={open} aria-label="Explore ATLAS from the globe">
-          <Globe playing={m.playing} visible={m.visible || transitioning} />
-        </Link>
-        <svg className="globe-callout-line" viewBox="0 0 320 320" aria-hidden="true">
-          <circle cx="160" cy="160" r="4" /><circle className="callout-ring" cx="160" cy="160" r="9" />
-          <path d="M160 160 V44" pathLength="1" />
-        </svg>
-        <ShinyButton className="globe-atlas" href="/atlas/" onClick={open}
-          aria-label="Open ATLAS" playing={m.playing && calloutActive}>
-          <span className="globe-atlas-label"><Globe2 size={18} aria-hidden />Open ATLAS <ArrowUpRight size={16} aria-hidden /></span>
-        </ShinyButton>
-      </div>
-    </div>
-  );
-}
-export function ProfileSocialLinks() {
-  return (
-      <div className="globe-socials" aria-label="Social profiles">
-        {portfolio.profile.links.filter((link) => link.label !== "Email").map((link) => (
-          <a key={link.label} href={link.url} aria-label={link.label} title={link.label}>
-            {link.label === "GitHub" ? <Github size={20} aria-hidden />
-              : link.label === "LinkedIn" ? <Linkedin size={20} aria-hidden />
-              : <Fingerprint size={20} aria-hidden />}
-          </a>
-        ))}
-      </div>
-  );
-}
 export function ToolkitCloud() {
   const panel = useRef<HTMLDivElement>(null);
   const m = usePanelMotion(panel, true);

@@ -20,8 +20,7 @@ function subscribeWidth(notify: () => void) {
 export default function Navbar() {
   const path = usePathname();
   const { open } = useAtlasNavigation();
-  const pageLabel = path === "/" ? "About me"
-    : path.startsWith("/atlas") ? "ATLAS"
+  const pageLabel = path.startsWith("/atlas") ? "ATLAS"
     : path.startsWith("/research") ? "Research"
     : path.startsWith("/publications") ? "Publications"
     : path.startsWith("/software") ? "Software"
@@ -48,15 +47,16 @@ export default function Navbar() {
       >
         {data.navigation.map((n, i) => {
           const Icon = icons[i];
-          const active =
-            n.path === "/" ? path === "/" : path.startsWith(n.path) || (n.path === "/blog" && path.startsWith("/writing"));
+          const active = n.path !== "/" && (path.startsWith(n.path) || (n.path === "/blog" && path.startsWith("/writing")));
           return (
             <Tooltip key={n.path}>
               <TooltipTrigger asChild>
                 {n.migrating ? <span className="nav-migrating" role="link" aria-disabled="true" tabIndex={0} aria-label={`${n.label} · Migrating`} title={`${n.label} · Migrating`}>
                   <DockIcon className="nav-item"><Icon aria-hidden className="dock-glyph" /></DockIcon>
                   <Clock3 className="migration-mark" size={12} aria-hidden />
-                </span> : <Link href={n.path} onClick={n.path === "/" ? open : undefined} aria-label={n.label} aria-current={active ? "page" : undefined}>
+                </span> : n.path === "/" ? <a href="/" aria-label={n.label}>
+                  <DockIcon className="nav-item"><Icon aria-hidden className="dock-glyph" /></DockIcon>
+                </a> : <Link href={n.path} aria-label={n.label} aria-current={active ? "page" : undefined}>
                   <DockIcon className="nav-item">
                     <Icon aria-hidden className="dock-glyph" />
                   </DockIcon>

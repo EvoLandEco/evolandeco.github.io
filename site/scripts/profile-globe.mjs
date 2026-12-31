@@ -49,25 +49,22 @@ async function sample(route, state) {
   results.push({ route, state, windowMs: duration, median: Object.fromEntries(Object.keys(runs[0]).map(k => [k, runs.map(r => r[k]).sort((a,b) => a-b)[1]])) });
 }
 try {
-  for (const route of ['/', '/atlas/']) {
-    await page.goto(origin + route);
-    if (route === '/atlas/') await page.locator('.atlas-page[data-ready="true"]').waitFor();
-    await page.locator('canvas[data-angle]').first().waitFor();
-    await page.waitForTimeout(2000);
-    await sample(route, 'rotating');
-    if (route === '/atlas/') {
-      await page.getByRole('button', { name: 'Click to enter full screen' }).focus();
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(1200);
-      await sample(route, 'workspace');
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await sample(route, 'reduced-motion');
-      await page.getByRole('button', { name: 'Exit full screen' }).click();
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-    }
-    await page.locator('.main-column > footer').scrollIntoViewIfNeeded();
-    await sample(route, 'offscreen');
-  }
+  const route = '/atlas/';
+  await page.goto(origin + route);
+  await page.locator('.atlas-page[data-ready="true"]').waitFor();
+  await page.locator('canvas[data-angle]').first().waitFor();
+  await page.waitForTimeout(2000);
+  await sample(route, 'rotating');
+  await page.getByRole('button', { name: 'Click to enter full screen' }).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1200);
+  await sample(route, 'workspace');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await sample(route, 'reduced-motion');
+  await page.getByRole('button', { name: 'Exit full screen' }).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('.main-column > footer').scrollIntoViewIfNeeded();
+  await sample(route, 'offscreen');
 } finally { await browser.close(); }
 const output = JSON.stringify(results, null, 2);
 await writeFile(process.argv[2] ?? '/tmp/globe-profile.json', output);

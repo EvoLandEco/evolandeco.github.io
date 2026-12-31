@@ -1,0 +1,61 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("Home reads well at every width and in both themes", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  for (const width of [320, 768, 1440])
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Tianjian Qin");
+      // the figures below the opening are drawn while the browser is free
+      await expect(page.locator("#world .place").first()).toBeAttached();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+    }
+  expect(errors).toEqual([]);
+});
+
+test("Home offers the CV at the top and again in the bar", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const large = page.locator("#cta");
+  await expect(large).toBeVisible();
+  const href = await large.getAttribute("href");
+  const pdf = await request.get(new URL(href!, page.url()).href);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await page.locator("#publications").scrollIntoViewIfNeeded();
+  await expect(page.locator("#bar .get")).toBeVisible();
+});
+
+test("Home opens without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const id of ["research", "tools", "publications", "blog", "career", "funding", "teaching"])
+    await expect(page.locator(`#${id} h2`).first()).toBeVisible();
+  await context.close();
+});
+
+test("The theme chosen on Home holds on the other pages", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Dark colours" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/research/");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.goto("/explorations/evolab.html");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("Home leads to the site's own pages", async ({ page }) => {
+  await page.goto("/");
+  const links = await page.locator('a[href^="/"]').evaluateAll(all => [...new Set(all.map(a => a.getAttribute("href")!))]);
+  for (const path of ["/atlas/", "/blog/", "/photography/", "/explorations/evolab.html", "/explorations/hybrid-networks.html", "/explorations/spatial-hex-lab.html", "/explorations/hexagon-grid.html"])
+    expect(links).toContain(path);
+  for (const path of links) expect((await page.request.get(path)).status(), path).toBe(200);
+});

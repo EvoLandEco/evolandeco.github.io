@@ -1,5 +1,5 @@
 html:has(.atlas-page) { scrollbar-gutter: stable; }
-html[data-atlas-transition] .globe-interaction > .globe-frame, html[data-atlas-transition] .atlas-globe-frame { view-transition-name: atlas-globe; }
+html[data-atlas-transition] .atlas-globe-frame { view-transition-name: atlas-globe; }
 html[data-atlas-transition]::view-transition-group(atlas-globe) { animation-duration: .8s; animation-timing-function: cubic-bezier(.22,.8,.2,1); }
 html[data-atlas-transition]::view-transition-old(atlas-globe), html[data-atlas-transition]::view-transition-new(atlas-globe) { height: 100%; mix-blend-mode: normal; }
 html[data-atlas-transition]::view-transition-new(root) { animation: atlas-fade .65s both; }

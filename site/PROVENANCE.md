@@ -12,13 +12,15 @@ Local component integrations add controlled motion, responsive rendering, resour
 
 Dotted Map uses `svg-dotted-map` 2.1.0. The dependency has been renamed upstream, but this pinned API is the one used by the supplied component. It renders static SVG with pulse disabled. No Pro templates or paid components are included.
 
+Home and the interactive explorations use [Funnel Display and Funnel Sans](https://github.com/Dicotype/Funnel), reduced to the characters that they need. Their SIL Open Font License is in `public/home/fonts/OFL.txt`. The hybrid network simulator draws the 40 COROP regions of 2024 published by [Statistics Netherlands](https://www.cbs.nl/en-gb/our-services/methods/definitions/corop-region), with simplified borders. The pictures of HerdLink, ATLAS and SSS-app on Home are screenshots of those applications.
+
 Geist is served locally through the `geist` package. Its SIL Open Font License is included in the package. The portrait is supplied by the site owner.
 
 ## Content and assets
 
 Professional content derives from the owner-approved CV at `public/Tianjian-Qin-CV.pdf` and the project sources recorded in `src/content-data/portfolio.json`. CV source files and private working documents stay local. The personal photograph seed contains no confirmed travel records.
 
-The six technical notes live in `content/writing`, with reading documents in `public/reading` and simulations in `public/explorations`. Article and simulation dependencies are contained in `public/notebook-assets`. Technical notes use an isolated reading document to retain their mathematical typesetting and interactive examples within the site shell. The reading view has matching typography, surfaces and project art; the complete text is also rendered on the server.
+The six technical notes live in `content/writing`, with reading documents in `public/reading` and simulations in `public/explorations`. Article dependencies are contained in `public/notebook-assets`; each simulation is one file without dependencies. Technical notes use an isolated reading document to retain their mathematical typesetting and interactive examples within the site shell. The reading view has matching typography, surfaces and project art; the complete text is also rendered on the server.
 
 Stock photography comes from [Lorem Picsum](https://picsum.photos), with original photographer credits from its image information endpoints. Per-image sources, credits and file checksums are recorded in `evidence/asset-provenance.json`. The UI explicitly labels these as sample images.
 
