@@ -1,0 +1,29 @@
+/* The page for an unknown address looks like Home. */
+@font-face { font-family: "Funnel Display"; src: url("/home/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Funnel Sans"; src: url("/home/fonts/funnel-sans.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+.page {
+  --field: #f9c4c8; --ink: #150f45; --blue: #1d2ccf;
+  position: fixed; inset: 0; z-index: 1; overflow: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(24px, 5vw, 80px);
+  padding: clamp(24px, 6vw, 96px) max(5vw, 16px, calc(50% - 620px));
+  background: var(--field); color: var(--ink); font-family: "Funnel Sans", system-ui, sans-serif;
+}
+:global(.dark) .page { --field: #2c1236; --ink: #ffeff0; --blue: #4353ff; }
+.words { order: -1; }
+.page h1 { margin: 0 0 18px; max-width: none; font: 600 clamp(44px, 7vw, 92px)/.98 "Funnel Display", "Funnel Sans", system-ui, sans-serif; letter-spacing: -.035em; text-wrap: balance; }
+.page p { margin: 0 0 30px; font-size: 19px; line-height: 1.5; }
+.home { display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 28px; background: var(--blue); color: #fff; font-weight: 600; font-size: 18px; }
+.home:hover { background: #150f45; color: #fff; }
+.home:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.net { display: block; width: 100%; height: auto; overflow: visible; }
+.links, .lost { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.lost { stroke: var(--blue); stroke-dasharray: 1 10; }
+:global(.dark) .lost { stroke: #b3baff; }
+.node { fill: var(--ink); }
+.gap { fill: var(--field); stroke: var(--blue); stroke-width: 3.4; stroke-dasharray: 9 9; }
+:global(.dark) .gap { stroke: #b3baff; }
+@media (max-width: 760px) {
+  .page { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 34px; }
+  .words { order: 0; }
+  .net { width: min(100%, 420px); }
+}

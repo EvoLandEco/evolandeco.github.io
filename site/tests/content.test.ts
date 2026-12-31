@@ -7,35 +7,12 @@ import {
   getPublicPhotography,
   validatePhotography,
 } from "../scripts/photography-model";
-import data from "../src/content-data/portfolio.json";
 const fixture = JSON.parse(
   fs.readFileSync(
     "tests/fixtures/photography.json",
     "utf8",
   ),
 );
-test("Publication record, programme status and software roles", () => {
-  assert.equal(
-    data.publications.filter((p) => p.status === "peer-reviewed").length,
-    8,
-  );
-  assert.equal(
-    data.publications.filter((p) => p.status === "preprint").length,
-    2,
-  );
-  assert.equal(
-    data.programmes.find((p) => p.id === "nextdai")?.status,
-    "In development",
-  );
-  assert.equal(
-    data.software.filter((s) => s.role === "Collaborator").length,
-    3,
-  );
-  for (const p of data.publications) {
-    const citation = fs.readFileSync(`public/citations/${p.id}.bib`, "utf8");
-    assert(citation.includes(p.doi));
-  }
-});
 test("Public photo projection excludes private records and uses independent counts", () => {
   assert.throws(() => getPublicPhotography(fixture), /fixtureOnly/);
   const p = getPublicPhotography(fixture, "test");

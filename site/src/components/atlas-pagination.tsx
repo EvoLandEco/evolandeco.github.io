@@ -22,15 +22,13 @@ export function ReportPagination({ position, index, items, onChange, entity = "R
     const control = nav.current;
     const workspace = host.current!.closest<HTMLElement>(".atlas-workspace")!;
     const toolbar = workspace.querySelector<HTMLElement>(".atlas-toolbar")!;
-    const dock = document.querySelector<HTMLElement>(".site-dock");
     let frame = 0;
     const place = () => {
       frame = 0;
       const bounds = workspace.getBoundingClientRect();
       const menu = toolbar.getBoundingClientRect();
-      const dockTop = dock && getComputedStyle(dock).position === "fixed" ? dock.getBoundingClientRect().top : innerHeight;
       const top = Math.max(menu.bottom + 16, 16);
-      const bottom = Math.min(innerHeight - 16, dockTop - 16, bounds.bottom - 16);
+      const bottom = Math.min(innerHeight - 16, bounds.bottom - 16);
       const height = control.offsetHeight;
       control.style.visibility = menu.top <= 80 && bottom - top >= height ? "visible" : "hidden";
       control.style.top = `${top + Math.max(0, (bottom - top - height) / 2)}px`;
@@ -39,7 +37,7 @@ export function ReportPagination({ position, index, items, onChange, entity = "R
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     const resize = new ResizeObserver(schedule);
-    [control, workspace, toolbar, ...(dock ? [dock] : [])].forEach(element => resize.observe(element));
+    [control, workspace, toolbar].forEach(element => resize.observe(element));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     place();

@@ -89,7 +89,6 @@ test("ATLAS entry, date windows, evidence and source focus", async ({ page }) =>
   await page.getByRole("link", { name: "Open ATLAS", exact: true }).click();
   await expect(page).toHaveURL(/\/atlas\/$/);
   await expect(page.locator(".atlas-page")).toHaveAttribute("data-ready", "true");
-  await expect(page.locator("html")).not.toHaveAttribute("data-atlas-transition");
   await expect(page.getByRole("tab", { name: "Reports", exact: true })).toContainText(String(documentCount));
   await expect(page.getByRole("button", { name: "1 month", exact: true })).toHaveCount(0);
   for (const name of ["3 months", "6 months", "1 year"]) {
@@ -135,14 +134,72 @@ test("ATLAS entry, date windows, evidence and source focus", async ({ page }) =>
   await expect(page.locator(".atlas-report")).toHaveCount(12);
   await page.locator(".atlas-report > summary").first().click();
   await expect(page.locator(".atlas-report").first().getByRole("link", { name: "Read source" })).toHaveAttribute("href", /^https:/);
-  await page.getByRole("link", { name: "Research", exact: true }).click();
-  await page.getByRole("link", { name: "ATLAS", exact: true }).click();
-  await expect(page.locator(".atlas-page")).toHaveAttribute("data-ready", "true");
-  await expect(page.locator("html")).not.toHaveAttribute("data-atlas-transition");
   await expect(page.locator('summary[aria-label="Date basis"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Play reporting window|Pause replay/ })).toHaveCount(0);
   await expect(page.locator(".atlas-range-dates time")).toHaveCount(2);
   expect(errors).toEqual([]);
+});
+
+test.describe("Opening in full screen", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  const atlas = (page: Page) => page.locator('.atlas-page[data-ready="true"]');
+
+  test("ATLAS entry opens in full screen where the window has room for it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [width, height, fullscreen] of [[1440, 900, true], [1280, 600, true], [1279, 900, false], [1280, 599, false], [390, 844, false]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/atlas/");
+      await expect(atlas(page)).toBeVisible();
+      if (fullscreen) await expect(atlas(page)).toHaveAttribute("data-fullscreen", "true");
+      else await expect(atlas(page)).not.toHaveAttribute("data-fullscreen");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+
+  test("ATLAS entry in full screen can be left at once and comes back on the next visit", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/atlas/");
+    const footer = page.locator(".site-shell > footer");
+    await expect(atlas(page)).toHaveAttribute("data-fullscreen", "true");
+    await expect(atlas(page)).toBeFocused();
+    await expect(footer).toHaveAttribute("inert", "");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Exit full screen" })).toBeFocused();
+    expect((await new AxeBuilder({ page }).analyze()).violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([]);
+    await page.reload();
+    await expect(atlas(page)).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(atlas(page)).not.toHaveAttribute("data-fullscreen");
+    await expect(page.getByRole("button", { name: "Click to enter full screen" })).toBeFocused();
+    await expect(footer).not.toHaveAttribute("inert");
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+    await page.reload();
+    await expect(atlas(page)).toHaveAttribute("data-fullscreen", "true");
+  });
+
+  test("ATLAS entry in full screen keeps the globe in place when the reports arrive", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    let release = () => {};
+    let gate = Promise.resolve();
+    await page.route("**/core.json", async route => { await gate; await route.fallback(); });
+    const places = () => page.evaluate(() => [".atlas-heading h1", ".atlas-globe-frame", ".atlas-workspace"].flatMap(selector => {
+      const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+      return selector.endsWith("h1") ? [x, y, height] : [x, y, width, height];
+    }));
+    for (const [width, height] of [[1280, 720], [1440, 800], [1440, 900], [1920, 1000]]) {
+      gate = new Promise(resolve => { release = resolve; });
+      await page.setViewportSize({ width, height });
+      await page.goto("/atlas/");
+      await expect(page.locator('.atlas-page[data-ready="false"]')).toHaveAttribute("data-fullscreen", "true");
+      await expect(page.getByRole("region", { name: "Loading ATLAS" })).toBeVisible();
+      const loading = await places();
+      release();
+      await expect(atlas(page)).toBeVisible();
+      const open = await places();
+      loading.forEach((value, index) => expect(Math.abs(value - open[index]), `${width}x${height} ${index}`).toBeLessThan(1));
+    }
+  });
 });
 
 test("ATLAS is readable on phones and in both themes", async ({ page }) => {
@@ -308,48 +365,6 @@ test("Far-side events use subtle rim arrows that follow rotation", async ({ page
   await expect(hidden.first()).toBeVisible();
   await expect(hidden.first()).toHaveAttribute("tabindex", "0");
   await expect(visible.first()).toBeVisible();
-});
-
-for (const width of [390, 1280]) test(`ATLAS captures a painted globe before loading data at ${width}px`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 1000 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    const start = document.startViewTransition.bind(document);
-    document.startViewTransition = ((update: ViewTransitionUpdateCallback) => {
-      const transition = start(update);
-      void transition.ready.then(() => {
-        document.documentElement.dataset.capturedGlobe = document.querySelector<HTMLCanvasElement>('.atlas-globe-frame canvas')?.dataset.markers ?? "unpainted";
-      });
-      return transition;
-    }) as typeof document.startViewTransition;
-  });
-  let release!: () => void;
-  const download = new Promise<void>(resolve => { release = resolve; });
-  let requestedDuringTransition: boolean | undefined;
-  await page.route("**/current.json", async route => {
-    requestedDuringTransition = await page.locator("html").getAttribute("data-atlas-transition") !== null;
-    if (width === 1280) await download;
-    await route.fallback();
-  });
-  await page.goto("/research/");
-  await page.getByRole("link", { name: "ATLAS", exact: true }).click();
-  try {
-    await expect(page.locator("html")).toHaveAttribute("data-captured-globe", "9");
-    await expect(page.locator("html")).not.toHaveAttribute("data-atlas-transition");
-    if (width === 1280) await expect(page.getByRole("status")).toContainText("Checking the latest release…");
-  } finally { release(); }
-  await expect(page.locator(".atlas-page")).toHaveAttribute("data-ready", "true");
-  expect(requestedDuringTransition).toBe(false);
-});
-
-test("ATLAS returns to Home", async ({ page }) => {
-  for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/atlas/");
-    await page.getByRole("link", { name: "Home", exact: true }).click();
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Tianjian Qin");
-  }
 });
 
 test("Event and link info use connected callouts", async ({ page }) => {
@@ -812,7 +827,7 @@ test("ATLAS keeps compact surface markers and pauses globe rendering during insp
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(async () => (await stats()).draws).toBeGreaterThan(inspected.draws);
   expect((await stats()).shaders).toBe(inspected.shaders);
-  await page.locator('.main-column > footer').scrollIntoViewIfNeeded();
+  await page.locator('.site-shell > footer').scrollIntoViewIfNeeded();
   await expect(globe.locator('.atlas-globe-pins')).toHaveAttribute('data-playing', 'false');
   await expect(marker.locator('.atlas-event-pulse')).toHaveCSS('animation-name', 'none');
   const offscreen = await stats();
@@ -1346,7 +1361,7 @@ test("ATLAS download errors leave a retry that loads verified reports", async ({
   await page.goto("/atlas/");
   await expect(page.locator(".atlas-page").getByRole("alert")).toContainText("Reports could not be loaded.");
   await expect(page.locator(".atlas-report")).toHaveCount(0);
-  await expect.poll(() => page.locator("#contact").evaluate(element => element.getBoundingClientRect().top >= innerHeight)).toBe(true);
+  await expect.poll(() => page.locator(".site-shell > footer").evaluate(element => element.getBoundingClientRect().top >= innerHeight)).toBe(true);
   unavailable = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("tab", { name: "Reports", exact: true })).toContainText(String(documentCount));
@@ -1912,7 +1927,7 @@ test('Globe and title animations pause while the document is hidden', async ({ p
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(pins).toHaveAttribute('data-playing', 'true');
-  await page.locator('.main-column > footer').scrollIntoViewIfNeeded();
+  await page.locator('.site-shell > footer').scrollIntoViewIfNeeded();
   await expect(title).toHaveCSS('animation-play-state', 'paused');
 });
 

@@ -1,6 +1,5 @@
 node_modules/
 .next/
-.content-collections/
 *.tsbuildinfo
 playwright-report/
 test-results/

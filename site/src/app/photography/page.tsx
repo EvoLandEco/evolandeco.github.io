@@ -4,7 +4,6 @@ import { AlbumSearch } from "@/components/album-search";
 import { LoadingImage as Image } from "@/components/loading-image";
 import { ArrowUpRight } from "lucide-react";
 import { MagicCard } from "@/components/magicui/magic-card";
-import { SectionHeading } from "@/components/portfolio-sections";
 import { FootprintMap } from "@/components/footprint-map";
 import { photography } from "@/lib/photography";
 export const metadata = {
@@ -18,18 +17,14 @@ export default function Footprint() {
   return (
     <>
       <section className="surface">
-        <h1 className="sr-only">Footprint</h1>
-        <div
-          className="map footprint-map"
-          data-testid="signature-dotted-map"
-          data-motion-state="static"
-        >
-          <p className="visual-intro"><AuroraText colors={["var(--primary)", "#398775", "var(--primary)"]}>Places explored. Moments collected.</AuroraText></p>
-          <FootprintMap countries={p.countries} />
-        </div>
+        <header className="footprint-heading">
+          <h1><AuroraText colors={["var(--primary)", "#398775", "var(--primary)"]}>Footprint</AuroraText></h1>
+          <p>Places explored.<br /><span>Moments collected.</span></p>
+        </header>
+        <div data-testid="signature-dotted-map"><FootprintMap countries={p.countries} /></div>
       </section>
       <section className="surface" id="collections">
-        <SectionHeading label="Footprint" title="Country albums" />
+        <div className="section-rule"><h2>Country albums</h2></div>
         <AlbumSearch />
         <div className="photo-grid">
           {p.albums.map((a) => (

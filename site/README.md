@@ -1,6 +1,6 @@
 # Tianjian Qin
 
-A personal research website built from the free Magic UI Portfolio template. The site uses Next.js, React, TypeScript, Tailwind and trusted local MDX.
+A personal research website. Home is a static document. ATLAS and Footprint are built with Next.js, React, TypeScript and Tailwind, from the free Magic UI Portfolio template.
 
 ## Run
 
@@ -19,15 +19,15 @@ pnpm build
 pnpm start
 ```
 
-The five destinations are Home, Research, Publications, Software and Footprint. Home is a static document, `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. `/about` redirects to Home. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. Home shows them side by side and opens each over the whole window. The pages in `public/blog/explore` forward earlier links to them. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
+Home is `public/index.html`, with its styles, script, fonts and pictures in `public/home/`; edit those files directly. ATLAS (`/atlas/`) and Footprint (`/photography/`) are independent pages: Home leads to them, and they have no menu and no links to other pages. The four interactive explorations live in `public/explorations`, one self-contained HTML file each. Home shows them side by side and opens each over the whole window. Addresses of former pages, such as `/research/` and `/software/`, lead to the section of Home that has their content; the list is in `src/app/[...earlier]/page.tsx`. EvoLab and the hybrid network simulator are also released in their own repositories, [EvoLab](https://github.com/EvoLandEco/EvoLab) and [NetSpectra](https://github.com/EvoLandEco/NetSpectra). These routes build and run entirely from the site directory.
 
 ## Content
 
-Professional facts live in `src/content-data/portfolio.json`. Research prose lives in `content/research/`. Home carries the same facts in its own text. The CV is served at `/Tianjian-Qin-CV.pdf`, and the publication list of Home at `/Tianjian-Qin-publications.bib`. Build preparation validates references and produces individual BibTeX downloads and an allowlist for browser components.
+Home holds the professional facts in its own text. The CV is served at `/Tianjian-Qin-CV.pdf`, and the publication list of Home at `/Tianjian-Qin-publications.bib`.
 
 Footprint photographs are organized by country and hosted in Cloudflare R2. See [PHOTOGRAPHY.md](PHOTOGRAPHY.md) for image preparation, publishing and hosting.
 
-Generated project illustrations are conceptual identifiers. They are not application screenshots or scientific results. Source pins, licences and asset credits are in [PROVENANCE.md](PROVENANCE.md).
+Source pins, licences and asset credits are in [PROVENANCE.md](PROVENANCE.md).
 
 ## Checks
 
@@ -42,7 +42,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Browser tests use the static preview server at port 3000. `CHROMIUM_PATH` can select an installed Chromium executable. Screenshots and test reports are stored in `evidence/`.
+Browser tests use the static preview server at port 3000. They open ATLAS as a page, through the value `page` for `atlas-view` in local storage; the tests of its opening in full screen clear that value. `CHROMIUM_PATH` can select an installed Chromium executable. Screenshots and test reports are stored in `evidence/`.
 
 With the production preview running, `node scripts/profile-globe.mjs /tmp/globe-profile.json` measures the ATLAS globe during rotation, in workspace mode, with reduced motion and offscreen. It reports median main-thread, script, style and layout time across three three-second samples using [Chromium performance metrics](https://chromedevtools.github.io/devtools-protocol/tot/Performance/). Run it without concurrent browser tests. These local measurements do not represent total desktop-app CPU usage or GPU utilization.
 
@@ -59,6 +59,8 @@ Use `0.MINOR.PATCH` during experimental development:
 - Keep the status `Experimental` throughout `0.x`. Assign `1.0.0` and `Stable` only after an explicit stable release decision with documented compatibility and completed release checks. After `1.0.0`, use major versions for breaking changes, minor versions for compatible features and patches for fixes.
 
 For each UI release, set the metadata, add a dated entry below describing its scope and supported export contracts, and run type, lint and relevant browser checks before publishing. Increment once per release, rather than for every edit.
+
+**0.8.5 · Experimental · 31 December 2026** — ATLAS is an independent page without the menu of the website. It opens in full screen in windows of at least 1280 by 600 pixels and as a page in smaller ones. The loading view has the same layout, so the globe stays in place when the reports arrive, and Escape leaves full screen from the start. Supports site contract `1.9.0`, metrics `0.5.0`, Browser transport `0.4.0` and daily contract `0.2.3`.
 
 **0.8.2 · Experimental · 25 October 2026** — Evidence group navigation uses an isolated animation layer, stable overview geometry and persistent footer controls. Ring and source morphs share a shorter transition; overflow cues follow browser layout. Supports site contract `1.9.0`, metrics `0.5.0`, Browser transport `0.4.0` and daily contract `0.2.3`.
 
@@ -139,7 +141,7 @@ The consumer schema in `src/lib/atlas-intelligence.ts` follows ATLAS’s `script
 
 The repository workflow `.github/workflows/pages.yml` validates and builds changes under `site/`. Pull requests run the checks; pushes to `main` also publish the artifact through GitHub Pages. In repository Settings → Pages, select **GitHub Actions** as the source and retain **qtj.me** as the custom domain. The export includes `CNAME` and `.nojekyll`. DNS must continue pointing to GitHub Pages.
 
-The build uses `SITE_ORIGIN=https://qtj.me` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. The sitemap includes the interactive explorations, albums and individual photographs.
+The build uses `SITE_ORIGIN=https://qtj.me` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. The sitemap includes Home, the interactive explorations, ATLAS, Footprint, its albums and individual photographs.
 
 `/NetForge/` is a separate project documentation site on the same domain. This workflow publishes only `site/out` and makes no changes to that project. Confirm that its URL remains reachable after deployment.
 

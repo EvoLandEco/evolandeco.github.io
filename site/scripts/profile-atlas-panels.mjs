@@ -51,9 +51,7 @@ async function sample(tab) {
 }
 try {
   await page.goto((process.env.ATLAS_PROFILE_BASE_URL ?? 'http://localhost:3001') + '/atlas/');
-  await page.locator('.atlas-page[data-ready="true"]').waitFor({ timeout: 90000 });
-  await page.getByRole('button', { name: 'Click to enter full screen' }).focus();
-  await page.keyboard.press('Enter');
+  await page.locator('.atlas-page[data-ready="true"][data-fullscreen]').waitFor({ timeout: 90000 });
   for (const tab of ['Trends', 'Reports', 'One Health', 'Geographic links', 'Source coverage']) {
     if (!await page.getByRole('tab', { name: tab, exact: true }).count()) continue;
     await page.getByRole('tab', { name: tab, exact: true }).click();

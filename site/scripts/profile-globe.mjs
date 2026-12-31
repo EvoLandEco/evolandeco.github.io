@@ -7,6 +7,7 @@ page.setDefaultTimeout(30000);
 const client = await page.context().newCDPSession(page);
 await client.send('Performance.enable');
 await page.addInitScript(() => {
+  localStorage.setItem('atlas-view', 'page');
   window.globeProfile = { draws: 0, attributes: 0 };
   for (const prototype of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
     const draw = prototype.drawArrays;
@@ -63,7 +64,7 @@ try {
   await sample(route, 'reduced-motion');
   await page.getByRole('button', { name: 'Exit full screen' }).click();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.locator('.main-column > footer').scrollIntoViewIfNeeded();
+  await page.locator('.site-shell > footer').scrollIntoViewIfNeeded();
   await sample(route, 'offscreen');
 } finally { await browser.close(); }
 const output = JSON.stringify(results, null, 2);

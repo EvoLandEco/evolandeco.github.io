@@ -520,7 +520,7 @@ for (const width of [1440, 390]) test(`Merged Intelligence navigation and eviden
   }
 });
 
-test('Floating pages stay clear of the mobile dock', async ({ page }) => {
+test('Floating pages stay inside the window', async ({ page }) => {
   test.skip(!process.env.ATLAS_INTELLIGENCE_FILE, 'Requires the producer Intelligence sidecar');
   await page.setViewportSize({ width: 390, height: 780 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -556,13 +556,12 @@ test('Floating pages stay clear of the mobile dock', async ({ page }) => {
   await expect(control).toBeVisible();
   await control.getByRole('button', { name: /^Next/ }).click();
   await expect(control.locator('summary')).toContainText('2 /');
-  const dock = await page.locator('.site-dock').boundingBox();
   const bounds = await control.boundingBox();
-  expect(bounds!.y + bounds!.height).toBeLessThan(dock!.y - 8);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(780 - 16);
   await control.locator('summary').click();
   const menu = await control.locator('.atlas-select-options').boundingBox();
   expect(menu!.x).toBeGreaterThanOrEqual(0);
-  expect(menu!.y + menu!.height).toBeLessThan(dock!.y);
+  expect(menu!.y + menu!.height).toBeLessThanOrEqual(780);
   await control.locator('summary').press('Escape');
   await page.screenshot({ path: '/tmp/atlas-floating-pagination-phone.png' });
   await page.setViewportSize({ width: 1440, height: 900 });

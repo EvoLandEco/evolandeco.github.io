@@ -20,7 +20,7 @@ import { GlobeDragHint } from "./magicui/globe-navigation";
 import { globeLocationCenter } from "./magicui/globe-effects";
 import { AuroraText } from "./magicui/aurora-text";
 import { Settings, usePanelMotion } from "./motion-policy";
-import { useAtlasNavigation } from "./atlas-navigation";
+import { fullscreenWindow, opensFullscreen } from "@/lib/atlas-window";
 
 import { AnimatePresence, MotionConfig, motion as m, useReducedMotion, useMotionValue, useMotionValueEvent, type MotionValue } from "motion/react";
 import { useAtlasContentMotion } from "./use-atlas-content-motion";
@@ -83,7 +83,6 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
   const { sourceName, atlasDocuments, bundle, atlas, mapLocations, dateBounds, windowRecords, reportDocuments, lookup, tracks, countriesForLink, metrics, selectedResearch } = useAtlas();
   const tabs = evidenceTabs;
   const [panelStates] = useState(() => new Map<string, unknown>());
-  const { arriving } = useAtlasNavigation();
   const panel = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const workspaceScroll = useRef<HTMLDivElement>(null);
@@ -131,13 +130,14 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
   const [pageHeight, setPageHeight] = useState(0);
   const viewTransition = useRef<ViewTransition | null>(null);
   const [wide, setWide] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(opensFullscreen);
+  const entered = useRef(false);
   const [projection, setProjection] = useState<GlobeMode>("globe");
   const [globeControls, setGlobeControls] = useState<HTMLDivElement | null>(null);
   const [dragHint, setDragHint] = useState<number | null>(0);
   const [surfaceHover, setSurfaceHover] = useState(false);
   useEffect(() => {
-    const query = matchMedia("(min-width: 1180px)");
+    const query = matchMedia(fullscreenWindow);
     const resize = () => { setWide(query.matches); if (!query.matches) { setFullscreen(false); setSurfaceHover(false); } };
     resize(); query.addEventListener("change", resize);
     return () => query.removeEventListener("change", resize);
@@ -156,7 +156,7 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
       if (branch.parentElement === document.body) break;
       branch = branch.parentElement;
     }
-    exit.current?.focus({ preventScroll: true });
+    (entered.current ? exit.current : element)?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = overflow;
       outside.forEach(([element, inert]) => { element.inert = inert; });
@@ -170,7 +170,8 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
     delete document.documentElement.dataset.atlasReportsTransition;
   }, []);
   function changeFullscreen(value: boolean) {
-    if (value === fullscreen || value && (!wide || arriving)) return;
+    if (value === fullscreen || value && !wide) return;
+    entered.current = true;
     const height = page.current?.offsetHeight ?? 0;
     const update = () => { if (value) setPageHeight(height); setSurfaceHover(false); setFullscreen(value); setDragHint(current => value ? (current ?? 0) + 1 : null); };
     viewTransition.current?.skipTransition();
@@ -192,7 +193,7 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
     setSurfaceHover(wide && !fullscreen && !event.buttons && onGlobeSurface(event));
   }
   const legendBeamId = useId();
-  const motion = usePanelMotion(panel, true);
+  const motion = usePanelMotion(panel, true, true);
   const basis = "publication";
   const [window, setWindow] = useState<[string, string]>(() => [...dateBounds("publication")]);
   const [preset, setPreset] = useState<number | null>(3);
@@ -623,7 +624,7 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
             onChange={value => { if (showingSpatial) { setSpatialFilters(value); setSelectedLink(""); } else setRelationshipFilters(value); setReportJump(undefined); }}
             count={connectionItems.length} total={showingSpatial ? linkGroups.length : assessments.length} groups={[{ label: "Type", match: "any", items: showingSpatial ? Object.entries(linkLabels).map(([value, label]) => ({ value, label })) : relationshipTypes }]} />
         </>;
-  return <AtlasPanelStateContext value={panelStates}><AtlasWorkspaceContext value={fullscreen}><div className="atlas-stage" style={fullscreen ? { height: pageHeight } : undefined}><div ref={page} className="atlas-page" data-ready={!arriving} data-fullscreen={fullscreen || undefined} role={fullscreen ? "dialog" : undefined} aria-modal={fullscreen || undefined} aria-label={fullscreen ? "ATLAS full screen" : undefined} onKeyDown={event => {
+  return <AtlasPanelStateContext value={panelStates}><AtlasWorkspaceContext value={fullscreen}><div className="atlas-stage" style={fullscreen ? { height: pageHeight } : undefined}><div ref={page} className="atlas-page" data-ready="true" data-fullscreen={fullscreen || undefined} tabIndex={fullscreen ? -1 : undefined} role={fullscreen ? "dialog" : undefined} aria-modal={fullscreen || undefined} aria-label={fullscreen ? "ATLAS full screen" : undefined} onKeyDown={event => {
     if (!fullscreen || event.defaultPrevented) return;
     if (event.key === "Escape") { event.preventDefault(); changeFullscreen(false); }
     if (event.key === "Tab") {
@@ -645,10 +646,10 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
       <div className="atlas-globe-space"><div className="atlas-globe-frame globe-frame" data-testid="atlas-globe" data-expand-hint={wide && !fullscreen && surfaceHover && !hover || undefined} onPointerMove={overSurface} onPointerLeave={event => { if (!(event.relatedTarget instanceof Node) || !entrance.current?.contains(event.relatedTarget)) setSurfaceHover(false); }} onClick={event => {
         if (!event.defaultPrevented && onGlobeSurface(event)) changeFullscreen(true);
       }}>
-        <AtlasGlobe controls={globeControls} projection={projection} fullscreen={fullscreen} playing={motion.playing} rotating={!fullscreen && !topic.length && !selectedLink} visible={motion.visible || arriving} onDragStart={dismissDragHint}
-          nodes={arriving ? undefined : globeNodes} links={arriving ? undefined : globeLinks} layoutLinks={arriving ? undefined : globeLayout}
+        <AtlasGlobe controls={globeControls} projection={projection} fullscreen={fullscreen} playing={motion.playing} rotating={!fullscreen && !topic.length && !selectedLink} visible={motion.visible} onDragStart={dismissDragHint}
+          nodes={globeNodes} links={globeLinks} layoutLinks={globeLayout}
           selected={selectedNode?.id} focus={focus} locate={locate} onSelect={choosePoint} onLink={chooseLink} onHover={setHover} annotation={calloutTarget} onAnnotationMove={moveCallout} />
-        {projection === "globe" && !arriving && dragHint !== null && (dragHint === 0 || fullscreen) && <GlobeDragHint key={dragHint} visible={motion.visible} onComplete={() => setDragHint(null)} />}
+        {projection === "globe" && dragHint !== null && (dragHint === 0 || fullscreen) && <GlobeDragHint key={dragHint} visible={motion.visible} onComplete={() => setDragHint(null)} />}
       </div></div>
       {calloutTarget && (calloutNode || calloutLink) && <GlobeCallout key={calloutGroup?.id ?? `${calloutTarget.kind}:${calloutTarget.id}`} point={calloutPoint} targetKey={`${calloutTarget.kind}:${calloutTarget.id}`} pinned={!hover}>
         {!hover && <button aria-label="Clear globe selection" onClick={() => { clearSelection(); (fullscreen ? exit : entrance).current?.focus({ preventScroll: true }); }}><X size={14} /></button>}
@@ -673,7 +674,7 @@ export function AtlasExplorer({ release, experiment, daily = {}, loadMetrics, lo
         {!hover && <a className="atlas-callout-action" href="#atlas-panel" onClick={e => { e.preventDefault(); viewEvidence(); }}>View evidence <ArrowRight size={14} aria-hidden /></a>}
 
       </GlobeCallout>}
-      {wide && !fullscreen && !arriving && <button ref={entrance} className="atlas-fullscreen-entrance" aria-label="Click to enter full screen" data-visible={surfaceHover && !hover || undefined} onClick={() => changeFullscreen(true)}><Maximize2 size={17} aria-hidden />Enter full screen</button>}
+      {wide && !fullscreen && <button ref={entrance} className="atlas-fullscreen-entrance" aria-label="Click to enter full screen" data-visible={surfaceHover && !hover || undefined} onClick={() => changeFullscreen(true)}><Maximize2 size={17} aria-hidden />Enter full screen</button>}
       <div className="atlas-link-legend atlas-reveal" role="list" aria-label="Link types" data-playing={motion.playing}>
         {Object.entries(linkLabels).map(([type, label]) => <div key={type} role="listitem">
           <span className="atlas-legend-symbol" aria-hidden="true">

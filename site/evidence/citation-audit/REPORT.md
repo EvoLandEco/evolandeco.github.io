@@ -17,7 +17,3 @@ All seven DOI records match the displayed titles, author order, publication venu
 | Neural inference of relatedness preprint | [Crossref](https://api.crossref.org/works/10.64898/2026.01.12.699140) confirms title, four authors and posting date 13 January 2026. | [Fetched record](https://consensus.app/papers/identifying-evolutionary-relatedness-effects-on-qin-benthem/630f80e0c7b8532aa804d6372b9506e6/?utm_source=chatgpt) matches. Initial expansions differ between indexes; the CV’s existing author spelling is retained. |
 
 Direct bioRxiv article retrieval was unavailable during this check. Its two deposited Crossref records supplied preprint metadata. Joint senior-author markers are retained from the supplied CV; Crossref does not validate contribution markers. All DOI links retain their canonical form. Titles use consistent sentence capitalization; case differences in indexes do not change their wording.
-
-## Logo assets
-
-Official publisher favicon assets identify Elsevier, Wiley, CSIRO Publishing and bioRxiv. The Systematic Biology cover comes from the Society of Systematic Biologists website. Source URLs are recorded in `logo-sources.json`. Logos identify the publication venue and do not imply endorsement.

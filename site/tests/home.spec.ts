@@ -100,7 +100,7 @@ test("The theme chosen on Home holds on the other pages", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Dark colours" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.goto("/research/");
+  await page.goto("/photography/");
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("/explorations/evolab.html");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

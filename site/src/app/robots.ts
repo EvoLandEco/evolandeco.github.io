@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site";
 export const dynamic = "force-static";
 export default function robots() {
   return {
@@ -7,6 +8,6 @@ export default function robots() {
         ? { allow: "/" }
         : { disallow: "/" }),
     },
-    sitemap: `${process.env.SITE_ORIGIN || "https://qtj.me"}/sitemap.xml`,
+    sitemap: `${siteOrigin}/sitemap.xml`,
   };
 }

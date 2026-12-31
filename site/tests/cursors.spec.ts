@@ -69,8 +69,8 @@ for (const colorScheme of ['light', 'dark'] as const) test(`Cursor set preserves
 test('Touch devices retain native cursor behavior', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto('/research/');
+  await page.goto('/photography/');
   await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
-  await expect(page.locator('a[href="/atlas/"]').first()).toHaveCSS('cursor', 'pointer');
+  await expect(page.locator('.album-card').first()).toHaveCSS('cursor', 'pointer');
   await context.close();
 });

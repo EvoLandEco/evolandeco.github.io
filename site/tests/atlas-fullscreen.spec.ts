@@ -56,7 +56,7 @@ test('ATLAS full-screen workspace preserves interactions and restores the page',
   expect(left!.x + left!.width).toBeLessThan(right!.x);
   await expect(page.getByRole('list', { name: 'Link types' }).getByText('Reported travel', { exact: true })).toBeVisible();
   await expect(page.locator('.atlas-link-legend small')).toHaveCount(0);
-  expect(await page.locator('nav[aria-label="Primary"]').evaluate(el => Boolean(el.closest('[inert]')))).toBe(true);
+  await expect(page.locator('.site-shell > footer')).toHaveAttribute('inert', '');
   await page.getByRole('tab', { name: 'Reports', exact: true }).click();
   await expect(page.locator('.atlas-report').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Trends', exact: true }).click();
@@ -195,7 +195,7 @@ test('ATLAS full-screen workspace preserves interactions and restores the page',
   await page.screenshot({ path: '/tmp/atlas-about-mobile-dark.png' });
   expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
   await datasetDialog.getByRole('button', { name: 'Close About ATLAS' }).click();
-  await page.goto('/research/');
+  await page.goto('/photography/');
   await expect(page.locator('.atlas-fullscreen-entrance')).toHaveCount(0);
   await expect(page.locator('.appearance-widget')).toBeVisible();
 });

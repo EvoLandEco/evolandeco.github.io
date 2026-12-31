@@ -48,9 +48,10 @@ export function Settings({ inline = false }: { inline?: boolean }) {
   );
   return inline ? toggle : <aside aria-label="Appearance">{toggle}</aside>;
 }
-export function usePanelMotion(ref: React.RefObject<Element | null>, loop = false) {
+/** `seen` is whether the panel counts as visible until the first measurement. */
+export function usePanelMotion(ref: React.RefObject<Element | null>, loop = false, seen = false) {
   const policy = useContext(Policy);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(seen);
   const [finished, setFinished] = useState(false);
   useEffect(() => {
     if (!visible || !policy || loop) return;

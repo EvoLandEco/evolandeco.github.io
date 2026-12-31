@@ -38,7 +38,7 @@ test('Workspace theme transition keeps the viewport covered', async ({ page }) =
     await expect(workspace).toHaveCSS('view-transition-name', 'root');
     const viewport = await page.evaluate(() => ({ x: 0, y: 0, width: document.documentElement.getBoundingClientRect().width, height: window.innerHeight }));
     expect(await workspace.boundingBox()).toMatchObject(viewport);
-    await expect(page.getByTestId('primary-navigation')).toHaveAttribute('inert', '');
+    await expect(page.locator('.site-shell > footer')).toHaveAttribute('inert', '');
     await page.screenshot({ path: `/tmp/atlas-theme-${mode}-start.png` });
     await page.evaluate(() => { for (const a of document.getAnimations()) if ((a.effect as KeyframeEffect)?.pseudoElement === '::view-transition-new(root)') a.currentTime = 200; });
     await page.screenshot({ path: `/tmp/atlas-theme-${mode}-middle.png` });
@@ -55,16 +55,16 @@ test('Workspace theme transition keeps the viewport covered', async ({ page }) =
   await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt');
   await page.getByRole('button', { name: 'Exit full screen' }).click();
   await expect(page.locator('html')).toHaveCSS('view-transition-name', 'root');
-  await expect(page.getByTestId('primary-navigation')).not.toHaveAttribute('inert');
+  await expect(page.locator('.site-shell > footer')).not.toHaveAttribute('inert');
 });
 
-for (const route of ['/', '/atlas/']) test(`Dark theme hydrates without rendering mismatches on ${route}`, async ({ page }) => {
+for (const [route, drawing] of [['/photography/', '.footprint-atlas > svg'], ['/atlas/', 'canvas[data-angle]']]) test(`Dark theme hydrates without rendering mismatches on ${route}`, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
   await page.goto(route);
   await expect(page.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('canvas[data-angle]').first()).toBeVisible();
+  await expect(page.locator(drawing).first()).toBeVisible();
   expect(errors.filter(message => /hydrat|React error|server rendered/i.test(message))).toEqual([]);
 });

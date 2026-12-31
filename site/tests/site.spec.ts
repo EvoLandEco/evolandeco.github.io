@@ -1,166 +1,104 @@
 import photography from "../src/content-data/photography-public.json";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const routes = ["/research", "/publications", "/software", "/photography"];
-test("Desktop and mobile layouts, themes, navigation and accessibility", async ({
-  page,
-}) => {
-  for (const width of [360, 768, 1440])
-    for (const theme of ["light", "dark"])
-      for (const route of routes) {
+
+const first = photography.albums[0];
+const footprint = ["/photography/", first.href + "/", first.photos[0].href + "/"];
+
+test("Footprint reads well on phones and desktops in both themes", async ({ page }) => {
+  for (const width of [320, 768, 1440])
+    for (const colorScheme of ["light", "dark"] as const)
+      for (const route of [...footprint, "/404.html"]) {
         await page.setViewportSize({ width, height: 1000 });
-        await page.emulateMedia({
-          colorScheme: theme as "light" | "dark",
-          reducedMotion: "reduce",
-        });
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         await page.goto(route);
         await expect(page.locator("h1")).toBeVisible();
-        await expect(
-          page.getByTestId("primary-navigation").locator(".site-dock").getByRole("link"),
-        ).toHaveCount(6);
-        await expect
-          .poll(() =>
-            page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
-          )
-          .toBe(true);
-        const axe = await new AxeBuilder({ page }).analyze();
-        expect(
-          axe.violations.map((v) => ({
-            id: v.id,
-            nodes: v.nodes.map((n) => n.target),
-          })),
-        ).toEqual([]);
-        await page.screenshot({
-          path: `evidence/${route.slice(1)}-${width}-${theme}.png`,
-          fullPage: true,
-        });
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
       }
 });
-test("Selected publications, thesis and citation files", async ({
-  page,
-  request,
-}) => {
-  await page.goto("/publications");
-  await expect(
-    page.locator('[data-publication-status="peer-reviewed"]'),
-  ).toHaveCount(5);
-  await expect(
-    page.locator('[data-publication-status="preprint"]'),
-  ).toHaveCount(2);
-  await expect(page.getByLabel("Search publications")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Download citations/ })).toHaveCount(0);
-  await expect(page.locator("[data-publication-id]:visible")).toHaveCount(7);
-  await expect(page.locator('.publication-group > h2').first()).toHaveText('Preprints');
-  await expect(page.locator('.publisher-emblem img')).toHaveCount(7);
-  const corrected = await request.get('/citations/resistance-2020.bib');
-  expect(await corrected.text()).toContain('Qin, T.-J.');
-  const pdf = await request.get("/Tianjian-Qin-CV.pdf");
-  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
-  await expect(page.locator(".thesis-book img")).toBeVisible();
-  const selected = await request.get("/selected-publications.bib");
-  expect(await selected.text()).not.toContain("10.1093/jpe/rtab074");
-  const bib = await request.get("/citations/netforge-2026.bib");
-  expect(await bib.text()).toContain("10.64898/2026.09.15.751711");
-});
-test("Gallery modal, history, keyboard, focus and direct image routes", async ({
-  page,
-}) => {
-  const album = photography.albums[0];
-  await page.goto(album.href);
-  const first = page.locator("[data-photo-link]").first();
-  await first.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("photo-viewer")).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(album.photos[0].id));
-  await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(new RegExp(album.photos[1].id));
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("photo-viewer")).not.toBeVisible();
-  await expect(first).toBeFocused();
-  await page.goForward();
-  await expect(page.getByTestId("photo-viewer")).toBeVisible();
-  await page.reload();
-  await expect(page.locator("h1")).toHaveText(album.photos[1].caption!);
-  await expect(page.getByTestId("photo-viewer")).toHaveCount(0);
-  await page.goto("/photography");
-  expect(
-    await page.locator('[data-testid="signature-dotted-map"] circle').count(),
-  ).toBeGreaterThan(1000);
-  await expect(page.locator("animate")).toHaveCount(0);
-  await expect(page.getByTestId("travel-count")).toHaveCount(0);
-});
-test("Decorative motion settles and respects reduced motion", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/software");
-  await expect(page.locator('.terminal-group[data-kind="developed"] .terminal-entry')).toHaveCount(8);
-  await expect(page.getByRole("link", { name: "HerdLink Source", exact: true })).toHaveAttribute("href", "https://github.com/EvoLandEco/herdlink-web");
-  await expect(page.locator(".terminal-stack").first()).toContainText("Python");
-  await expect(page.locator(".software-terminal")).toContainText("evesim");
-  const cloud = page.getByTestId("signature-icon-cloud");
-  await cloud.scrollIntoViewIfNeeded();
-  await expect(cloud.locator("canvas")).toHaveAttribute("data-ready", "true");
-  await expect(cloud).toHaveAttribute("data-motion-state", "paused");
-  await expect(
-    page.getByRole("button", { name: /pause|play|show full output/i }),
-  ).toHaveCount(0);
-  await page.goto("/about");
-  await expect(page).toHaveURL("/");
-});
-test("Core content and full-image routes without JavaScript", async ({
-  browser, baseURL,
-}) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-  const page = await context.newPage();
-  for (const route of [
-    ...routes,
-    "/research/netforge",
-    photography.albums[0].href,
-    photography.albums[0].photos[0].href,
-  ]) {
+
+test("ATLAS and Footprint have no menu and no links to other pages of the website", async ({ page }) => {
+  for (const [route, own] of [["/atlas/", /^\/atlas\//], ...footprint.map(path => [path, /^\/photography(\/|#|$)/])] as [string, RegExp][]) {
     await page.goto(route);
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.getByRole("img", { name: "Tianjian Qin", exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+    const paths = await page.locator("a[href]").evaluateAll(links => links.map(link => new URL(link.getAttribute("href")!, location.href))
+      .filter(url => url.origin === location.origin && url.pathname !== location.pathname).map(url => url.pathname));
+    expect(paths.filter(path => !own.test(path)), route).toEqual([]);
+  }
+});
+
+test("Home leads to ATLAS and Footprint", async ({ page }) => {
+  for (const [path, heading] of [["/atlas/", "ATLAS"], ["/photography/", "Footprint"]]) {
+    await page.goto("/");
+    await page.locator(`a[href="${path}"]`).first().click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  }
+});
+
+test("Earlier addresses lead to the place that has their content", async ({ page }) => {
+  for (const [from, to] of [
+    ["/about/", "/"], ["/research/", "/#research"], ["/research/evolutionary-inference/", "/#evonn"], ["/research/netforge/", "/#netforge"],
+    ["/research/herdlink/", "/#herdlink"], ["/research/one-health/", "/#mosaic"], ["/publications/", "/#publications"], ["/software/", "/#tools"],
+    ["/blog/explore/evolab/", "/explorations/evolab.html"], ["/blog/explore/hybrid-networks/", "/explorations/hybrid-networks.html"],
+    ["/blog/explore/spatial-hex-lab/", "/explorations/spatial-hex-lab.html"], ["/blog/explore/hexagon-grid/", "/explorations/hexagon-grid.html"],
+  ]) {
+    await page.goto(from);
+    await expect(page, from).toHaveURL(to);
+    const section = to.split("#")[1];
+    if (section) await expect(page.locator(`#${section}`)).toBeInViewport();
+    else await expect(page.locator("h1")).toBeVisible();
+  }
+});
+
+test("Unknown addresses show a page that leads to Home", async ({ page, request }) => {
+  for (const path of ["/no-such-page/", "/research/not-a-project/", "/photography/private-album/", "/photography/sample-light/unknown/"])
+    expect((await request.get(path)).status(), path).toBe(404);
+  await page.goto("/404.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await page.getByRole("link", { name: "Go to the homepage" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("Footprint opens without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  for (const route of footprint) {
+    await page.goto(route);
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("main img").first()).toBeAttached();
   }
   await context.close();
 });
-test("Unknown and private routes return 404; details remain readable", async ({
-  page,
-  request,
-}) => {
-  for (const route of [
-    "/research/not-a-project",
-    "/photography/private-album",
-    "/photography/sample-light/unknown",
-  ])
-    expect((await request.get(route)).status()).toBe(404);
-  for (const slug of [
-    "evolutionary-inference",
-    "netforge",
-    "herdlink",
-    "one-health",
-  ])
-    for (const width of [360, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/research/" + slug);
-      await expect(page.locator("h1")).toBeVisible();
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      await page.screenshot({
-        path: `evidence/research-${slug}-${width}.png`,
-        fullPage: true,
-      });
-    }
+
+test("Gallery modal, history, keyboard, focus and direct image routes", async ({ page }) => {
+  await page.goto(first.href);
+  const link = page.locator("[data-photo-link]").first();
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("photo-viewer")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(first.photos[0].id));
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(new RegExp(first.photos[1].id));
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("photo-viewer")).not.toBeVisible();
+  await expect(link).toBeFocused();
+  await page.goForward();
+  await expect(page.getByTestId("photo-viewer")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText(first.photos[1].caption!);
+  await expect(page.getByTestId("photo-viewer")).toHaveCount(0);
+  await page.goto("/photography/");
+  expect(await page.locator('[data-testid="signature-dotted-map"] circle').count()).toBeGreaterThan(1000);
+  await expect(page.locator("animate")).toHaveCount(0);
 });
 
 test("Album search", async ({ page }) => {
-  await page.goto("/photography");
+  await page.goto("/photography/");
   await page.getByLabel("Search collections").fill("zz-no-album");
   await expect(page.locator("[data-album-id]:visible")).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("No matching albums");
@@ -168,264 +106,104 @@ test("Album search", async ({ page }) => {
   await expect(page.locator("[data-album-id]:visible")).toHaveCount(photography.albums.length);
 });
 
-test("Portrait profile preview supports hover, keyboard and tap", async ({ page }) => {
-  await page.goto("/research");
-  const trigger = page.getByRole("button", { name: "About Tianjian Qin" });
-  const card = page.getByRole("region", { name: "Tianjian Qin profile" });
-  await trigger.hover();
-  await expect(card).toBeVisible();
-  await expect(card.getByText("Postdoctoral Researcher", { exact: true })).toBeVisible();
-  await card.hover();
-  await expect(card).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(card).toBeHidden();
-  await trigger.focus();
-  await page.keyboard.press("Enter");
-  await expect(card).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 360, height: 900 });
-  await trigger.click();
-  await expect(card).toBeVisible();
-  const bounds = await card.boundingBox();
-  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(360);
-  await page.mouse.click(350, 700);
-  await expect(card).toBeHidden();
-});
-
-test("Dock magnification follows placement and motion preferences", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/research");
-  const link = page.locator(".site-dock a").first();
-  const icon = link.locator(".nav-item");
-  await link.hover();
-  await expect.poll(async () => Math.round((await icon.boundingBox())!.width)).toBe(44);
-  await page.setViewportSize({ width: 360, height: 900 });
-  await link.hover();
-  await expect.poll(async () => Math.round((await icon.boundingBox())!.width)).toBe(38);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(async () => Math.round((await icon.boundingBox())!.width)).toBe(38);
-});
-
-test("Research approach keeps its connections and respects motion preferences", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/research");
-  const diagram = page.getByTestId("signature-beam");
-  await diagram.scrollIntoViewIfNeeded();
-  await expect(diagram).toHaveAttribute("data-motion-state", "running");
-  await expect(diagram.locator(".approach-symbol")).toHaveCount(6);
-  await expect(diagram.locator("linearGradient")).toHaveCount(5);
-  for (const width of [360, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await expect.poll(() => diagram.locator(".approach-network > svg:not(.network-backdrop) > path:first-child").evaluateAll(paths =>
-      paths.length === 5 && paths.every(path => (path as SVGPathElement).getTotalLength() > 30)
-    )).toBe(true);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
-  const positions = await diagram.locator(".approach-symbol").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().x));
-  expect(positions[0]).toBeLessThan(positions[3]);
-  expect(positions[3]).toBeLessThan(positions[4]);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(diagram).toHaveAttribute("data-motion-state", "paused");
-  await expect(diagram.locator("linearGradient")).toHaveCount(0);
-  await expect(diagram.getByRole("img")).toHaveAccessibleName(/observations feed models and inference/);
-});
-
-test("Research presents its visual introduction; software has an aligned terminal catalogue", async ({ page }) => {
-  await page.goto('/research');
-  await expect(page.getByRole('heading', { name: 'Research & applications', exact: true })).toHaveCount(0);
-  await expect(page.locator('.research-field')).toHaveCount(0);
-  await expect(page.locator('.research-intro').getByTestId('signature-beam')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'From observations to understanding' })).toHaveCount(0);
-  await expect(page.locator('[data-programme-id]')).toHaveCount(4);
-  await expect(page.locator('[data-programme-id="nextdai"]')).toContainText('In development');
-  await page.goto('/software');
-  await expect(page.locator('#tools .project-thumbnail')).toHaveCount(0);
-  await expect(page.locator('#tools .terminal-entry')).toHaveCount(10);
-  await expect(page.locator('#tools .terminal-links a')).toHaveCount(15);
-  const chips = page.locator('#tools .terminal-tech');
-  expect(await chips.count()).toBeGreaterThan(10);
-  expect(await chips.locator('img, svg').count()).toBe(await chips.count());
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect.poll(async () => {
-    const positions = await page.locator('#tools .terminal-stack').evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().left)));
-    return new Set(positions).size;
-  }).toBe(1);
-});
-
-test('Theme button switches and remembers the selected appearance', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  await page.goto('/research');
-  const toggle = page.getByRole('switch', { name: 'Dark mode' });
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+test("Theme button switches and remembers the selected appearance", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/photography/");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await page.reload();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await toggle.focus();
-  await page.keyboard.press('Space');
-  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.keyboard.press("Space");
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
-test('Header labels appear only when the bottom dock has enough room', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  for (const [route, label] of [['/research', 'Research'], ['/publications', 'Publications'], ['/software', 'Software'], ['/photography', 'Footprint']]) {
-    await page.goto(route);
-    await expect(page.locator('.dock-page-label')).toHaveText(label);
-    await expect(page.locator('.dock-page-label')).toBeHidden();
-    await page.setViewportSize({ width: 390, height: 800 });
-    await expect(page.locator('.dock-page-label')).toBeVisible();
-    await page.setViewportSize({ width: 320, height: 800 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('.page-head .eyebrow')).toBeHidden();
-  }
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(page.locator('.dock-page-label')).toBeHidden();
-  await expect(page.locator('.page-head .eyebrow')).toHaveCount(0);
-});
-
-test("Research glyph background pauses offscreen and respects reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/research");
-  const glyphs = page.locator(".approach-glyphs");
-  await expect(glyphs).toHaveAttribute("data-motion-state", "running");
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(glyphs).toHaveAttribute("data-motion-state", "paused");
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const pixels = await glyphs.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await page.waitForTimeout(750);
-  expect(await glyphs.evaluate((canvas: HTMLCanvasElement, pixels) => canvas.toDataURL() === pixels, pixels)).toBe(true);
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("Animated theme switcher persists the selected theme", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
+  await page.goto("/photography/");
+  await page.getByRole("switch", { name: "Dark mode" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-magicui-theme-vt", "active");
   await page.reload();
-  await expect(glyphs).toHaveAttribute("data-motion-state", "paused");
-});
-
-test("The dock leads to the sections of the site", async ({ page, request }) => {
-  await page.goto("/software/");
-  const links = await page.locator('.site-dock a').evaluateAll(all => all.map(a => a.getAttribute('href')!));
-  expect(links).toEqual(['/', '/research/', '/publications/', '/software/', '/photography/', '/atlas/']);
-  for (const path of links) expect((await request.get(path)).status(), path).toBe(200);
-  for (const tool of ['evolab', 'hybrid-networks'])
-    await expect(page.locator(`.terminal-links a[href="/explorations/${tool}.html"]`)).toHaveCount(1);
+  await expect(page.getByRole("switch", { name: "Dark mode" })).toHaveAttribute("aria-checked", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("switch", { name: "Dark mode" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
 test("Country map pins and albums are linked and covers show a lens", async ({ page }) => {
-  await page.goto('/photography');
+  await page.goto("/photography/");
   const albums = photography.albums;
-  await expect(page.locator('.album-caption h3')).toHaveText(albums.map(album => album.title));
-  const pins = page.locator('.collection-pin');
+  await expect(page.locator(".album-caption h3")).toHaveText(albums.map(album => album.title));
+  const pins = page.locator(".collection-pin");
   await expect(pins).toHaveCount(photography.countries.length);
   await expect(page.locator('.collection-pin[data-pending="true"]')).toHaveCount(10);
   await page.locator("#map-JP").focus();
   await expect(page.locator('.atlas-pin-label[data-active="true"]')).toHaveText("Japan");
   await expect(page.locator("#map-JP")).not.toHaveAttribute("href");
-  for (const album of albums) {
-    await expect(page.locator(`#map-${album.countryCode}`)).toHaveAttribute('href', album.href);
-  }
-  const czech = page.locator('#map-CZ');
+  for (const album of albums) await expect(page.locator(`#map-${album.countryCode}`)).toHaveAttribute("href", album.href);
+  const czech = page.locator("#map-CZ");
   await czech.hover();
   const label = page.locator('.map-label-layer .atlas-pin-label[data-active="true"]');
-  await expect(label).toHaveText('Czech Republic');
-  await expect(label).toHaveCSS('opacity', '1');
-  expect(await czech.evaluate(pin => Boolean(pin.compareDocumentPosition(document.querySelector('.map-label-layer')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(label).toHaveText("Czech Republic");
+  await expect(label).toHaveCSS("opacity", "1");
+  expect(await czech.evaluate(pin => Boolean(pin.compareDocumentPosition(document.querySelector(".map-label-layer")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await czech.focus();
-  await page.getByRole('heading', { name: 'Country albums' }).hover();
-  await expect(label).toHaveText('Czech Republic');
-  await page.locator('#map-NL').focus();
-  await expect(page.locator('#map-NL')).toHaveAttribute('data-selected', 'true');
-  const card = page.locator('.album-card').first();
-  await card.locator('.album-lens').hover({ position: { x: 120, y: 110 } });
-  await expect(card.locator('.album-lens-overlay')).toBeVisible();
+  await page.getByRole("heading", { name: "Country albums" }).hover();
+  await expect(label).toHaveText("Czech Republic");
+  await page.locator("#map-NL").focus();
+  await expect(page.locator("#map-NL")).toHaveAttribute("data-selected", "true");
+  const card = page.locator(".album-card").first();
+  await card.locator(".album-lens").hover({ position: { x: 120, y: 110 } });
+  await expect(card.locator(".album-lens-overlay")).toBeVisible();
   await card.click();
   await expect(page).toHaveURL(new RegExp(albums[0].href));
-  await page.getByRole('link', { name: 'Back to the map', exact: false }).click();
+  await page.getByRole("link", { name: "Back to the map", exact: false }).click();
   await expect(page).toHaveURL(new RegExp(`#map-${albums[0].countryCode}$`));
-});
-
-test("Animated theme switcher persists the selected theme", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
-  await page.goto('/photography');
-  await page.getByRole('switch', { name: 'Dark mode' }).click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
-  await expect(page.locator('html')).not.toHaveAttribute('data-magicui-theme-vt', 'active');
-  await page.reload();
-  await expect(page.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'true');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('switch', { name: 'Dark mode' }).click();
-  await expect(page.locator('html')).not.toHaveClass(/dark/);
-});
-
-
-test("Footprint is available from the dock", async ({ page }) => {
-  await page.goto('/research/');
-  const item = page.locator('.site-dock a[href="/photography/"]');
-  await expect(item).not.toHaveAttribute('aria-disabled');
-  await item.click();
-  await expect(page).toHaveURL(/\/photography\/$/);
-  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute('content', /noindex/);
-});
-
-
-test("Icon cloud keeps running while visible", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto('/software/');
-  const cloud = page.getByTestId('signature-icon-cloud');
-  await expect(cloud).toHaveAttribute('data-motion-state', 'running');
-  await page.waitForTimeout(5000);
-  await expect(cloud).toHaveAttribute('data-motion-state', 'running');
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(cloud).toHaveAttribute('data-motion-state', 'paused');
 });
 
 test("Image placeholders cover delayed downloads and viewer navigation", async ({ page }) => {
   let release: () => void = () => {};
   let pending = new Promise<void>(resolve => { release = resolve; });
-  await page.route(/\/art\/.*\.webp|qtj-photos.*\.webp/, async route => {
+  await page.route(/qtj-photos.*\.webp/, async route => {
     await pending;
-    await route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#315ba6"/></svg>' });
+    await route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#315ba6"/></svg>' });
   });
-  for (const [url, selector] of [
-    ['/publications/', '.thesis-book img'],
-    ['/photography/', '.album-lens > img'],
-    [photography.albums[0].href, '.photo-tile img'],
-  ]) {
+  for (const [url, selector] of [["/photography/", ".album-lens > img"], [first.href, ".photo-tile img"]]) {
     pending = new Promise<void>(resolve => { release = resolve; });
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
     const image = page.locator(selector).first();
     await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveAttribute('data-image-loading', 'true');
+    await expect(image).toHaveAttribute("data-image-loading", "true");
     expect(await image.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(30);
     release();
-    await expect(image).not.toHaveAttribute('data-image-loading');
+    await expect(image).not.toHaveAttribute("data-image-loading");
   }
   for (const next of [false, true]) {
     pending = new Promise<void>(resolve => { release = resolve; });
-    if (next) await page.getByRole('button', { name: 'Next photo' }).click();
-    else await page.locator('[data-photo-link]').first().click();
-    const image = page.locator('.viewer-photo img');
-    await expect(image).toHaveAttribute('data-image-loading', 'true');
+    if (next) await page.getByRole("button", { name: "Next photo" }).click();
+    else await page.locator("[data-photo-link]").first().click();
+    const image = page.locator(".viewer-photo img");
+    await expect(image).toHaveAttribute("data-image-loading", "true");
     release();
-    await expect(image).not.toHaveAttribute('data-image-loading');
+    await expect(image).not.toHaveAttribute("data-image-loading");
   }
 });
 
-
-test("Decorative networks pause outside the viewport and resume on return", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/research');
-  const top = page.locator('.top-network');
-  const contact = page.locator('.contact-section .network-backdrop');
-  await expect(top).toHaveAttribute('data-playing', 'true');
-  await expect(contact).toHaveAttribute('data-playing', 'false');
-  await expect(contact.locator('.network-node').first()).toHaveCSS('animation-play-state', 'paused');
-  await page.locator('.contact-section').scrollIntoViewIfNeeded();
-  await expect(top).toHaveAttribute('data-playing', 'false');
-  await expect(top.locator('.network-node').first()).toHaveCSS('animation-play-state', 'paused');
-  await expect(contact).toHaveAttribute('data-playing', 'true');
-  await expect(contact.locator('.network-node').first()).toHaveCSS('animation-play-state', 'running');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(contact).toHaveAttribute('data-playing', 'false');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+test("The network at the top pauses outside the viewport and resumes on return", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/photography/");
+  const network = page.locator(".top-network");
+  await expect(network).toHaveAttribute("data-playing", "true");
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await expect(network).toHaveAttribute("data-playing", "false");
+  await expect(network.locator(".network-node").first()).toHaveCSS("animation-play-state", "paused");
   await page.evaluate(() => scrollTo(0, 0));
-  await expect(top).toHaveAttribute('data-playing', 'true');
+  await expect(network).toHaveAttribute("data-playing", "true");
+  await expect(network.locator(".network-node").first()).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(network).toHaveAttribute("data-playing", "false");
 });

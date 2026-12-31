@@ -15,7 +15,7 @@ export function AlbumSearch() {
   }
   return (
     <>
-      <div className="filters album-search">
+      <div className="album-search">
         <label>
           <span className="sr-only">Search collections</span>
           <input type="search" value={query} placeholder="Search collections" onChange={(e) => search(e.target.value)} />

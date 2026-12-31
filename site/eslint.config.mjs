@@ -8,7 +8,6 @@ export default defineConfig([
     "atlas-worker/.wrangler/**",
     "atlas-worker/worker-configuration.d.ts",
     "out/**",
-    ".content-collections/**",
     "public/**",
     "evidence/**",
     "test-results/**",

@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+const origin = "http://127.0.0.1:3000";
 export default defineConfig({
   timeout: 180000,
   testDir: "tests",
@@ -13,12 +14,14 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "evidence/browser-tests.json" }]],
   webServer: process.env.CI ? {
     command: "python3 -m http.server 3000 --bind 127.0.0.1 --directory out",
-    url: "http://127.0.0.1:3000",
+    url: origin,
     reuseExistingServer: false,
   } : undefined,
   use: {
     actionTimeout: 10000,
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: origin,
+    // ATLAS opens as a page, also in a large window. The tests of its opening in full screen clear this.
+    storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: "atlas-view", value: "page" }] }] },
     browserName: "chromium",
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
     trace: "retain-on-failure",

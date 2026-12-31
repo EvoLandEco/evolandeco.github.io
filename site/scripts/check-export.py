@@ -15,8 +15,6 @@ class Links(HTMLParser):
             url = urlsplit(urljoin('https://qtj.me/' + self.page, value))
             if url.netloc != 'qtj.me' or url.scheme not in ('https', 'http'):
                 continue
-            if url.path.startswith('/NetForge/'):
-                continue
             target = root / unquote(url.path).lstrip('/')
             if not target.is_file() and not (target / 'index.html').is_file():
                 missing.add((self.page, value))
