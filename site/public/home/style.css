@@ -299,8 +299,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .show{--g:light-dark(#f9c4c8,#2c1236);--c:light-dark(#150f45,#ffeff0);display:grid;grid-template-rows:auto minmax(0,1fr);position:relative;height:clamp(500px,68vh,720px);background:var(--g);color:var(--c)}
 #hybrid-networks{--g:light-dark(#1d2ccf,#18207f);--c:#fff}#spatial-hex-lab{--g:#150f45;--c:#ffeff0}#hexagon-grid{--g:light-dark(#e3dbfb,#221940)}
 .words{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-content:start;padding:clamp(24px,2.7vw,40px) clamp(20px,3vw,48px) clamp(12px,1.4vw,20px)}
-.show:nth-child(odd) .words{padding-left:max(var(--side),calc(50vw - 620px))}
-.show:nth-child(even) .words{padding-right:max(var(--side),calc(50vw - 620px))}
+.show:nth-child(odd) .words{padding-left:max(var(--side),calc(100% - 620px))}
+.show:nth-child(even) .words{padding-right:max(var(--side),calc(100% - 620px))}
 .show h3{grid-column:1/-1;font-size:clamp(28px,3.1vw,46px);line-height:1;letter-spacing:-.03em}
 .show h3 a{color:inherit;text-decoration:none}
 .show h3 a::after{content:"";position:absolute;inset:0;z-index:1}
