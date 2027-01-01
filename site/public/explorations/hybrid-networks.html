@@ -1773,7 +1773,8 @@ function starts(list) {
 }
 /* the address holds what differs from the start, so a link brings someone else to the same run */
 const own =
-  /(^|\.)(qtj\.me|github\.io|localhost)$|^127\./.test(location.hostname) || location.protocol === 'file:';
+  /(^|\.)(tianjian\.ai|github\.io|localhost)$|^127\./.test(location.hostname) ||
+  location.protocol === 'file:';
 function remember() {
   if (!own) return;
   const q = new URLSearchParams();

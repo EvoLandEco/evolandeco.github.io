@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 
 const tools = ["evolab", "hybrid-networks", "spatial-hex-lab", "hexagon-grid"];
 
@@ -35,6 +36,22 @@ for (const slug of tools) test(`${slug} runs from one file and keeps its setting
   await page.locator(".play").click();
   await expect.poll(async () => Number(await time.inputValue())).toBeGreaterThan(start);
   expect(errors).toEqual([]);
+});
+
+test("The address keeps the settings on the website's own domain", async ({ page, request, baseURL }) => {
+  const domain = readFileSync("public/CNAME", "utf8").trim();
+  await page.route(`https://${domain}/**`, async route => {
+    const path = new URL(route.request().url()).pathname;
+    await route.fulfill({ response: await request.get(new URL(path, baseURL).href) });
+  });
+  for (const slug of tools) {
+    await page.goto(`https://${domain}/explorations/${slug}.html`);
+    const number = page.locator('.setup input[type="range"]').first();
+    await number.focus();
+    await page.keyboard.press("ArrowRight");
+    const value = await number.inputValue();
+    await expect.poll(() => new URL(page.url()).hash).toContain(`=${value}`);
+  }
 });
 
 test("Explorations fit a phone and a wide screen in both themes", async ({ page }) => {
