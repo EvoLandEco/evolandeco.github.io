@@ -1,4 +1,4 @@
-/* qtj.me, the home page: its figures, then the bar, the menu and the switch between light and dark.
+/* tianjian.ai, the home page: its figures, then the bar, the menu and the switch between light and dark.
    No library and no build step. Every figure is an SVG drawn at its real width, so it stays sharp and its text keeps
    one size; all are drawn again when the window changes. Every simulation is a pure function of a seed.
 
@@ -704,7 +704,7 @@ bar.addEventListener('focusout', e => { if (e.relatedTarget && !bar.contains(e.r
 
 /* ---------- Light and dark ----------
    The page follows the device until the switch is pressed. The choice is kept as "theme", the name that the rest of
-   qtj.me uses too, so it holds from page to page. */
+   tianjian.ai uses too, so it holds from page to page. */
 const root = document.documentElement, night = matchMedia('(prefers-color-scheme:dark)'), lamp = $('theme'), TINT = { light: '#f9c4c8', dark: '#2c1236' };
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches;
 function showTheme() {

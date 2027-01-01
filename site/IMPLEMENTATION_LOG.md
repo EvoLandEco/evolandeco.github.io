@@ -1,6 +1,6 @@
 # Release verification
 
-The website is a static Next.js export for GitHub Pages at https://qtj.me. Website source and public assets live in `site/`. The deployment artifact is `site/out`.
+The website is a static Next.js export for GitHub Pages at https://tianjian.ai. Website source and public assets live in `site/`. The deployment artifact is `site/out`.
 
 ## Release checks
 
@@ -15,4 +15,4 @@ ATLAS and Footprint are reached from Home. The sitemap includes both, with the a
 
 ## Publishing
 
-The Pages workflow validates pull requests and publishes pushes to main. Repository Settings → Pages must use GitHub Actions, with qtj.me retained as the custom domain. After deployment, verify `/`, `/atlas/`, `/photography/`, the CV download and the separate `/NetForge/` documentation, and that `/research/`, `/publications/` and `/software/` lead to Home. No local build publishes the website.
+The Pages workflow validates pull requests and publishes pushes to main. Repository Settings → Pages must use GitHub Actions, with tianjian.ai retained as the custom domain. After deployment, verify `/`, `/atlas/`, `/photography/`, the CV download and the separate `/NetForge/` documentation, and that `/research/`, `/publications/` and `/software/` lead to Home. No local build publishes the website.

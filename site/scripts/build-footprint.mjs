@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 const app = path.resolve(import.meta.dirname, "..");
 const photography = JSON.parse(fs.readFileSync(path.join(app, "src/content-data/photography-public.json"), "utf8"));
-const origin = process.env.SITE_ORIGIN || "https://qtj.me";
+const origin = process.env.SITE_ORIGIN || "https://tianjian.ai";
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(app, "public/home/footprint.js"), "utf8"), context);
 const { PLACES, ROOT, library, views, drawMap, count, when, seen, large, day } = context.Footprint.make;

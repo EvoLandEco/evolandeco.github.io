@@ -141,9 +141,11 @@ The consumer schema in `src/lib/atlas-intelligence.ts` follows ATLAS’s `script
 
 `pnpm build` produces a static website in `out/`. `pnpm start` serves that directory on port 3000 using Python 3. Images are served directly from the export; no Next.js server is required. `pnpm check:export` checks local links and asset paths.
 
-The repository workflow `.github/workflows/pages.yml` validates and builds changes under `site/`. Pull requests run the checks; pushes to `main` also publish the artifact through GitHub Pages. In repository Settings → Pages, select **GitHub Actions** as the source and retain **qtj.me** as the custom domain. The export includes `CNAME` and `.nojekyll`. DNS must continue pointing to GitHub Pages.
+The repository workflow `.github/workflows/pages.yml` validates and builds changes under `site/`. Pull requests run the checks; pushes to `main` also publish the artifact through GitHub Pages. In repository Settings → Pages, select **GitHub Actions** as the source and retain **tianjian.ai** as the custom domain. The export includes `CNAME` and `.nojekyll`.
 
-The build uses `SITE_ORIGIN=https://qtj.me` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. The sitemap includes Home, the interactive explorations, ATLAS, Footprint, its albums and individual photographs.
+The DNS records of tianjian.ai are kept at GoDaddy. The four A records of the domain and the `www` CNAME must continue pointing to GitHub Pages. The former address, qtj.me, is registered at Squarespace, where a permanent forwarding rule leads every path to the same path on tianjian.ai. Links shared before January 2027 use it, so keep its registration and the rule active.
+
+The build uses `SITE_ORIGIN=https://tianjian.ai` and `SITE_INDEXABLE=true`. Without `SITE_INDEXABLE=true`, robots rules disallow indexing. The sitemap includes Home, the interactive explorations, ATLAS, Footprint, its albums and individual photographs.
 
 `/NetForge/` is a separate project documentation site on the same domain. This workflow publishes only `site/out` and makes no changes to that project. Confirm that its URL remains reachable after deployment.
 
@@ -151,12 +153,12 @@ Set `NEXT_PUBLIC_SHOW_APPEARANCE=false` when building to hide the theme switcher
 
 ## Visitor statistics
 
-Cloudflare Web Analytics provides a private dashboard at https://dash.cloudflare.com/?to=/:account/web-analytics. In Web Analytics, add `qtj.me` and copy the public token from the site's JavaScript snippet. GitHub Pages remains the host; no DNS change is required.
+Cloudflare Web Analytics provides a private dashboard at https://dash.cloudflare.com/?to=/:account/web-analytics. In Web Analytics, add `tianjian.ai` and copy the public token from the site's JavaScript snippet. GitHub Pages remains the host; no DNS change is required.
 
-The Pages workflow supplies the public qtj.me beacon token through `CLOUDFLARE_WEB_ANALYTICS_TOKEN`. It is included in the site's HTML and is not a Cloudflare API key. Push to main or run the Publish website to GitHub Pages workflow to deploy tracking.
+The Pages workflow supplies the public tianjian.ai beacon token through `CLOUDFLARE_WEB_ANALYTICS_TOKEN`. It is included in the site's HTML and is not a Cloudflare API key. Push to main or run the Publish website to GitHub Pages workflow to deploy tracking.
 
 The shared layout loads analytics once, with SPA navigation tracking enabled. The loader runs only on the configured `SITE_ORIGIN` hostname, so localhost and preview hosts do not send visits. Builds without the token do not load analytics. Use manual snippet installation in Cloudflare rather than also enabling automatic injection.
 
-Open Web Analytics → qtj.me to see visits, page views, referrers and geographic breakdowns. Counts begin after deployment and may take a few minutes to appear. Browser blocking can prevent visits from being counted; these figures are not an exact count of distinct people.
+Open Web Analytics → tianjian.ai to see visits, page views, referrers and geographic breakdowns. Counts begin after deployment and may take a few minutes to appear. Browser blocking can prevent visits from being counted; these figures are not an exact count of distinct people.
 
 Setup reference: https://developers.cloudflare.com/web-analytics/get-started/

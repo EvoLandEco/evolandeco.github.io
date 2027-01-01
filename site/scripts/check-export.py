@@ -12,8 +12,8 @@ class Links(HTMLParser):
         for key, value in attrs:
             if key not in ('href', 'src', 'poster') or not value or value.startswith('#'):
                 continue
-            url = urlsplit(urljoin('https://qtj.me/' + self.page, value))
-            if url.netloc != 'qtj.me' or url.scheme not in ('https', 'http'):
+            url = urlsplit(urljoin('https://tianjian.ai/' + self.page, value))
+            if url.netloc != 'tianjian.ai' or url.scheme not in ('https', 'http'):
                 continue
             target = root / unquote(url.path).lstrip('/')
             if not target.is_file() and not (target / 'index.html').is_file():
@@ -21,7 +21,7 @@ class Links(HTMLParser):
 
 assert (root / 'index.html').is_file(), 'Run pnpm build first'
 assert not (root / 'legacy').exists(), 'Legacy archive in export'
-assert (root / 'CNAME').read_text().strip() == 'qtj.me'
+assert (root / 'CNAME').read_text().strip() == 'tianjian.ai'
 assert (root / '.nojekyll').is_file()
 for page in root.rglob('*.html'):
     Links(page.relative_to(root).as_posix()).feed(page.read_text())
